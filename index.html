@@ -64,12 +64,13 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
    <div class="row"><a href="#loops"><button class="go">Start with loops</button></a><a href="#puzzles"><button class="btn2">Go to the puzzles</button></a></div>
   </div>
   <div class="race" aria-live="polite">
-   <div class="row" style="justify-content:space-between"><strong id="h-title" style="font-size:19px">Find the hidden number in 1 to 100</strong><button id="h-go">Race again</button></div>
+   <div class="row" style="justify-content:space-between"><strong id="h-title" style="font-size:19px">Find the hidden number in 1 to 100</strong></div>
    <div class="lanes">
     <div><div class="row" style="justify-content:space-between"><span><b style="color:var(--red)">Linear search</b><br><span class="note">checks one card at a time</span></span><span class="count" id="h-c1">0</span></div><div class="g10" id="h-g1" style="margin-top:8px"></div></div>
     <div><div class="row" style="justify-content:space-between"><span><b style="color:var(--blue)">Binary search</b><br><span class="note">checks the middle, throws half away</span></span><span class="count" id="h-c2">0</span></div><div class="g10" id="h-g2" style="margin-top:8px"></div></div>
    </div>
-   <p id="h-msg" style="margin:12px 0 0;font-weight:700">Same job, same list. Watch the step counters.</p>
+   <div class="ctl" style="margin:14px 0 0"><div class="row"><button class="go" id="h-go">Run</button><button id="h-back">Previous step</button><button id="h-step">Next step</button><button id="h-re">Restart</button></div><label style="width:150px">Speed<input type="range" id="h-speed" min="1" max="5" value="3"></label></div>
+   <p id="h-msg" class="say" style="margin:12px 0 0;max-width:none">Same job, same list. Watch the step counters.</p>
   </div>
  </div>
 </header>
@@ -102,7 +103,8 @@ section.alt .recipe{background:var(--bg)}
     </div>
     <div class="recipe" id="lm-recipe"></div>
     <div class="stage"><div class="cells" id="lm-stage"></div></div>
-    <div class="row" style="justify-content:space-between"><button class="go" id="lm-go">Run the loop</button><span>Steps so far: <span class="count" id="lm-count">0</span></span></div>
+    <div class="say" id="lm-say">Press Run, or Next step to go slowly.</div>
+    <div class="ctl" style="margin-bottom:0"><div class="row"><button class="go" id="lm-go">Run</button><button id="lm-back">Previous step</button><button id="lm-step">Next step</button><button id="lm-re">Restart</button></div><label style="width:150px">Speed<input type="range" id="lm-speed" min="1" max="5" value="3"></label><span style="margin-left:auto">Steps so far: <span class="count" id="lm-count">0</span></span></div>
    </div>
    <div>
     <h3>Same n, very different work</h3>
@@ -124,6 +126,8 @@ section.alt .recipe{background:var(--bg)}
 .bar.cmp{background:var(--ink);color:var(--bg)}.bar.swp{background:var(--red);color:#fff}.bar.ok{background:var(--c);color:#fff}
 .stat{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700;font-size:15px}.stat b{font-family:Fredoka,sans-serif;font-size:22px}
 .rank{float:right;font-family:Fredoka,sans-serif;font-size:18px;background:var(--yel);color:#161a2e;border-radius:99px;padding:2px 12px}
+.say{background:var(--card);border-left:5px solid var(--c,var(--blue));border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;min-height:3.4em;margin:8px 0}
+section.alt .lane .say{background:var(--card)}
 details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;font-weight:700;margin:8px 0}.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
 </style>
@@ -135,7 +139,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
    <label>List size<select id="s-n"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></label>
    <label>Starting order<select id="s-order"><option value="random">Shuffled</option><option value="nearly">Almost sorted</option><option value="reversed">Backwards</option><option value="sorted">Already sorted</option></select></label>
    <label style="width:170px">Speed<input type="range" id="s-speed" min="1" max="5" value="3"></label>
-   <div class="row"><button class="go" id="s-go">Start race</button><button id="s-step">One step</button><button id="s-new">New list</button></div>
+   <div class="row"><button class="go" id="s-go">Start race</button><button id="s-back">Previous step</button><button id="s-step">Next step</button><button id="s-re">Restart</button><button id="s-new">New list</button></div>
   </div>
   <div class="legend"><span><i style="background:var(--ink)"></i>Looking at these two</span><span><i style="background:var(--red)"></i>Just swapped</span><span><i style="background:var(--blue)"></i>In its final place</span></div>
   <div class="lanes3" id="s-lanes"></div>
@@ -160,7 +164,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
    <label>List size<select id="q-n"><option>16</option><option selected>32</option><option>64</option><option>100</option></select></label>
    <label style="width:170px">Speed<input type="range" id="q-speed" min="1" max="5" value="3"></label>
    <div class="chips" id="q-sorted"><button data-v="1" aria-pressed="true">Sorted list</button><button data-v="0" aria-pressed="false">Shuffled list</button></div>
-   <div class="row"><button class="go" id="q-go">Start race</button><button id="q-miss">Look for a missing number</button><button id="q-new">New list</button></div>
+   <div class="row"><button class="go" id="q-go">Start race</button><button id="q-back">Previous step</button><button id="q-step">Next step</button><button id="q-re">Restart</button><button id="q-miss">Look for a missing number</button><button id="q-new">New list</button></div>
   </div>
   <div class="box">
    <strong>The list. Click a number to search for it.</strong> <span id="q-target" style="font-weight:800"></span>
@@ -231,7 +235,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
     <p>To swap two cards, you need one spare spot to hold a card for a moment. Bubble, selection and insertion sort swap cards <b>inside the same list</b>, so they only ever need this one spare box, whether the list has 10 items or 10 million. That's <b>O(1) space</b>: constant.</p>
     <div class="cups"><div class="cup"><div id="c-a">7</div>Box A</div><div class="cup"><div id="c-b">3</div>Box B</div><div class="cup x"><div id="c-t"></div>Spare box</div></div>
     <p id="c-msg" style="font-weight:700;min-height:3em">Press the button to swap A and B, one step at a time.</p>
-    <button class="go" id="c-go">Next swap step</button>
+    <div class="row"><button id="c-back">Previous step</button><button class="go" id="c-go">Next step</button></div>
    </div>
    <div class="box">
     <h3>Will it fit in a phone?</h3>
@@ -247,7 +251,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
     <div class="strip" id="a-list" style="--c:var(--red)"></div>
     <strong style="color:var(--blue)">Tick sheet, roll numbers 1 to 40</strong> <span id="a-c2" class="note"></span>
     <div class="strip" id="a-sheet" style="--c:var(--blue)"></div>
-    <button class="go" id="a-go">Ask about a roll number</button>
+    <div class="ctl" style="margin-bottom:0"><div class="row"><button class="go" id="a-go">Start checking</button><button id="a-back">Previous step</button><button id="a-step">Next step</button><button id="a-new">New roll number</button></div><label style="width:150px">Speed<input type="range" id="a-speed" min="1" max="5" value="3"></label></div>
    </div>
   </div>
  </div>
@@ -284,7 +288,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 
 <style>
 .pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
-.pz h3 span{color:var(--soft);font-size:16px;font-family:Nunito,sans-serif;font-weight:700}
+.pzl h3 span{color:var(--soft);font-size:16px;font-family:Nunito,sans-serif;font-weight:700}
 .rng{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:1px;margin:12px 0}.rng i{height:16px;background:var(--blue);border-radius:2px;transition:opacity .2s}.rng i.x{opacity:.12}
 .fb{font-weight:800;min-height:1.6em;margin:10px 0}
 .cards{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -295,43 +299,138 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 .tiles button small{display:block;font-weight:400;color:var(--soft)}
 .tiles button[data-o]::after{content:attr(data-o);position:absolute;top:6px;right:8px;background:var(--blue);color:#fff;border-radius:99px;width:26px;height:26px;display:grid;place-items:center;font-size:14px}
 .tiles button.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--bg))}.tiles button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg))}
+.pmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;margin:18px 0 22px}
+.pmenu button{text-align:left;padding:8px 12px;min-height:64px;border-color:var(--line);line-height:1.2;font-size:15px}
+.pmenu button small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pmenu button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pmenu button[aria-pressed=true] small{color:inherit;opacity:.8}
+.pmenu button.solved small::after{content:' · solved ✓';color:var(--blue)}.pmenu button[aria-pressed=true].solved small::after{color:var(--yel)}
+.pzl{display:none;max-width:860px}.pzl.on{display:block}.mq{font-weight:800;font-size:18px;min-height:2.6em}
+.cards button.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.cards .gap{width:30px;min-height:68px;padding:0;font-size:20px;border-style:dashed;border-color:var(--soft)}
+.cards .cd{width:52px;min-height:68px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:10px;font-family:Fredoka,sans-serif;font-size:28px}
 .opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;padding:10px 14px;font-weight:700}
 .opts button.ok{background:var(--blue);border-color:var(--blue);color:#fff}.opts button.no{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 <section id="puzzles" class="tab">
  <div class="wrap">
   <h2>7. Puzzles</h2>
-  <p class="lede">Put the ideas to work. Each puzzle is one of the algorithms in disguise.</p>
-  <div class="pz">
-   <div class="box">
-    <h3>Guess my number <span>· binary search</span></h3>
+  <p class="lede">19 puzzles, each one an algorithm or a complexity idea in disguise. Pick any tile. Most puzzles make up new questions every time you play.</p>
+  <div class="pmenu" id="pmenu"></div>
+  <div id="pzs">
+   <div class="box pzl" id="pz-guess" data-t="Guess my number" data-k="Binary search">
+    <h3>Guess my number <span>· Binary search</span></h3>
     <p>I'm thinking of a number from 1 to 100. After each guess I'll say <b>higher</b> or <b>lower</b>. A perfect strategy never needs more than <b>7 guesses</b>. Can you do it?</p>
     <div class="row"><input type="number" id="p1-in" min="1" max="100" placeholder="1–100" style="width:110px" aria-label="Your guess"><button class="go" id="p1-go">Guess</button><button id="p1-hint">Hint</button><button id="p1-new">New number</button></div>
     <div class="rng" id="p1-rng"></div>
     <div class="fb" id="p1-fb" aria-live="polite"></div>
    </div>
-   <div class="box">
-    <h3>Swap to sort <span>· bubble sort by hand</span></h3>
+   <div class="box pzl" id="pz-flip" data-t="Flip the cards" data-k="Binary search">
+    <h3>Flip the cards <span>· Binary search</span></h3>
+    <p>These 31 cards are face down, in order from smallest to biggest. Find <b id="fl-t"></b> by turning over as few cards as possible. Binary search never needs more than <b>5</b>.</p>
+    <div class="strip" id="fl-cards" style="--c:var(--blue)"></div>
+    <div class="fb" id="fl-fb" aria-live="polite"></div>
+    <div class="row"><span>Cards turned: <b id="fl-n" class="count" style="font-size:24px">0</b></span><button id="fl-new" style="margin-left:auto">New round</button></div>
+   </div>
+   <div class="box pzl" id="pz-count" data-t="Count the loop steps" data-k="Loops">
+    <h3>Count the loop steps <span>· Loops</span></h3>
+    <p>Read each recipe and work out how many steps it takes. Watch out for loops inside loops!</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-bw" data-t="Binary search’s worst case" data-k="Halving">
+    <h3>Binary search’s worst case <span>· Halving</span></h3>
+    <p>How many checks could binary search need at most? Hint: count how many times you can double 1 (1, 2, 4, 8, 16…) until you go past the list size.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-swap" data-t="Swap to sort" data-k="Bubble sort">
+    <h3>Swap to sort <span>· Bubble sort</span></h3>
     <p>Tap a card, then tap the card <b>right next to it</b> to swap them. Get the cards in order from smallest to biggest using as few swaps as possible.</p>
     <div class="cards" id="p2-cards"></div>
     <div class="row"><span>Swaps: <b id="p2-s" class="count" style="font-size:24px">0</b></span><span class="note" id="p2-min"></span><button id="p2-new" style="margin-left:auto">New cards</button></div>
     <div class="fb" id="p2-fb" aria-live="polite"></div>
    </div>
-   <div class="box">
+   <div class="box pzl" id="pz-bp" data-t="One bubble pass" data-k="Bubble sort">
+    <h3>One bubble pass <span>· Bubble sort</span></h3>
+    <p>Predict what bubble sort does in one walk along the list.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-sel" data-t="Pick the smallest" data-k="Selection sort">
+    <h3>Pick the smallest <span>· Selection sort</span></h3>
+    <p>Be selection sort. Tap the <b>smallest</b> card in the white, unsorted part. It swaps to the front of that part and turns blue.</p>
+    <div class="cards" id="se-cards"></div>
+    <div class="fb" id="se-fb" aria-live="polite"></div>
+    <div class="row"><span>Mistakes: <b id="se-m">0</b></span><button id="se-new" style="margin-left:auto">New cards</button></div>
+   </div>
+   <div class="box pzl" id="pz-ins" data-t="Where does the card go?" data-k="Insertion sort">
+    <h3>Where does the card go? <span>· Insertion sort</span></h3>
+    <p>Be insertion sort. The cards in your hand are always in order. Tap the gap (+) where the next card belongs.</p>
+    <div style="font-weight:800">Next card: <span id="in-next" class="count" style="color:var(--red)"></span></div>
+    <div class="cards" id="in-hand"></div>
+    <div class="fb" id="in-fb" aria-live="polite"></div>
+    <div class="row"><span>Mistakes: <b id="in-m">0</b></span><button id="in-new" style="margin-left:auto">New cards</button></div>
+   </div>
+   <div class="box pzl" id="pz-jump" data-t="Best jump size" data-k="Jump search">
+    <h3>Best jump size <span>· Jump search</span></h3>
+    <p>A sorted list has <b id="jp-n"></b> boxes. Jump search hops ahead <b>s</b> boxes at a time (the blue boxes), then walks back through one block. Find the jump size that makes the <b>worst case</b> as small as possible.</p>
+    <label style="font-weight:700;display:block;max-width:420px">Jump size s = <b id="jp-sv" class="count" style="font-size:24px;color:var(--blue)"></b><input type="range" id="jp-s" min="1" max="50" value="2"></label>
+    <p id="jp-w" style="font-weight:700"></p>
+    <div class="strip" id="jp-strip" style="--c:var(--blue)"></div>
+    <div class="row"><button class="go" id="jp-lock">Lock in my answer</button><button id="jp-new">New list size</button></div>
+    <div class="fb" id="jp-fb" aria-live="polite"></div>
+   </div>
+   <div class="box pzl" id="pz-det" data-t="Algorithm detective" data-k="Searching">
+    <h3>Algorithm detective <span>· Searching</span></h3>
+    <p>You see which boxes an algorithm checked, in order. Work out which search algorithm it was.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-rec" data-t="Big-O of a recipe" data-k="Time complexity">
+    <h3>Big-O of a recipe <span>· Time complexity</span></h3>
+    <p>Each recipe works on a list of n items. How do its steps grow as n grows?</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-order" data-t="Slowest to fastest growth" data-k="Big-O order">
     <h3>Slowest to fastest growth <span>· Big-O order</span></h3>
     <p>Tap the tiles in order, starting with the one whose steps grow <b>slowest</b> as the list gets bigger, and ending with the one that grows <b>fastest</b>.</p>
     <div class="tiles" id="p3-tiles"></div>
     <div class="row"><button id="p3-new">Shuffle and try again</button></div>
     <div class="fb" id="p3-fb" aria-live="polite"></div>
    </div>
-   <div class="box">
-    <h3>Quick-fire quiz <span id="p4-n"></span></h3>
-    <p id="p4-q" style="font-weight:800;font-size:18px;min-height:3em"></p>
-    <div class="opts" id="p4-opts"></div>
-    <div class="fb" id="p4-fb" aria-live="polite" style="font-weight:700"></div>
-    <div class="row"><button class="go" id="p4-next">Next question</button><span id="p4-score" style="font-weight:800"></span></div>
+   <div class="box pzl" id="pz-dbl" data-t="Doubling detective" data-k="Growth">
+    <h3>Doubling detective <span>· Growth</span></h3>
+    <p>Double the list, then look at what happens to the steps. That tells you the Big-O.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-rob" data-t="Which robot is faster?" data-k="Comparing algorithms">
+    <h3>Which robot is faster? <span>· Comparing algorithms</span></h3>
+    <p>Two robots, two algorithms, two list sizes. Which one does less work?</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-time" data-t="How long will it take?" data-k="Real time">
+    <h3>How long will it take? <span>· Real time</span></h3>
+    <p>Turn steps into seconds. The computer does about 1 billion simple steps per second.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-fit" data-t="Will it fit?" data-k="Space complexity">
+    <h3>Will it fit? <span>· Space complexity</span></h3>
+    <p>Work out the extra memory and decide whether it fits in a phone.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-bin" data-t="Can binary search work here?" data-k="Choosing">
+    <h3>Can binary search work here? <span>· Choosing</span></h3>
+    <p>Binary search only works when the list is in order by the thing you are searching for.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-pick" data-t="Pick the right algorithm" data-k="Choosing">
+    <h3>Pick the right algorithm <span>· Choosing</span></h3>
+    <p>Match each real-life job to the best of our six algorithms.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-quiz" data-t="Quick-fire quiz" data-k="Everything">
+    <h3>Quick-fire quiz <span>· Everything</span></h3>
+    <p>Ten mixed questions on everything in this lesson.</p>
+    <div class="play"></div>
    </div>
   </div>
+  <div class="row" style="justify-content:space-between;margin-top:16px;max-width:860px"><button id="pz-prev">← Previous puzzle</button><button class="go" id="pz-next">Next puzzle →</button></div>
  </div>
 </section>
 
@@ -364,52 +463,75 @@ footer{padding:28px 16px;text-align:center;color:var(--soft);font-size:14px}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let R=Math.random;const rand=(a,b)=>a+Math.floor(R()*(b-a+1));
+const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>Math.round(n).toLocaleString('en-IN');
 const big=n=>{if(n<1e9)return fmt(n);const e=Math.floor(Math.log10(n)),m=n/10**e;const sup=String(e).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');return (m<1.05?'':m.toFixed(1)+' × ')+'10'+sup};
 const runs={};const newRun=k=>(runs[k]=(runs[k]||0)+1);const alive=(k,id)=>runs[k]===id;
 function chips(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b)})}
 const pressed=el=>el.querySelector('[aria-pressed=true]');
+/* Shared controller: Run / Pause, Next step, Restart, Speed. make() draws a fresh board and returns a generator;
+   each yield is one visible step, and yielding 'end' marks the final step. */
+function Sim(o){const g=$(o.go);let it=null,run=false,id=0,n=0,fin=false,seed=1;
+ const lab=()=>{g.textContent=run?'Pause':fin?(o.again||'Run again'):n?'Keep going':(o.label||'Run');$(o.back).disabled=!n};
+ /* the same seed rebuilds the same board, so "Previous step" replays up to one step earlier */
+ function reset(fresh){id++;run=false;if(fresh!==false)seed=Math.floor(Math.random()*1e9);R=seeded(seed);it=o.make();R=Math.random;n=0;fin=false;lab()}
+ function back(){if(run){run=false;id++}const t=n-1;if(t<0)return;reset(false);for(let k=0;k<t;k++)one();lab()}
+ function one(){if(fin||!it)reset();const r=it.next();n++;if(r.done||r.value==='end'){fin=true;run=false;lab();return false}return true}
+ async function play(){if(run){run=false;id++;lab();return}if(fin||!it)reset();run=true;lab();const my=++id;
+  while(run&&id===my){if(!one())break;await sleep([0,900,480,220,90,25][+$(o.speed).value]*(o.scale?o.scale():1))}}
+ g.onclick=play;$(o.step).onclick=()=>{if(run){run=false;id++}one();lab()};$(o.back).onclick=back;if(o.reset)$(o.reset).onclick=()=>reset(false);if(o.fresh)$(o.fresh).onclick=()=>reset(true);
+ return{reset,play}}
 
 /* ---------- Hero race ---------- */
 const hg1=$('#h-g1'),hg2=$('#h-g2');
 const cellsHTML=Array.from({length:100},(_,i)=>`<div>${i+1}</div>`).join('');
-async function hero(){
- const id=newRun('hero');hg1.innerHTML=hg2.innerHTML=cellsHTML;
+function heroMake(){hg1.innerHTML=hg2.innerHTML=cellsHTML;
  const c1=[...hg1.children],c2=[...hg2.children],t=rand(55,98);
  $('#h-title').textContent=`Find the number ${t} among 1 to 100`;$('#h-c1').textContent=$('#h-c2').textContent='0';
- $('#h-msg').textContent='Same job, same list. Watch the step counters.';
- let s1=0,s2=0;
- const lin=(async()=>{for(let i=0;i<100;i++){if(!alive('hero',id))return;c1.forEach(d=>d.classList.remove('k'));c1[i].classList.add('seen','k');$('#h-c1').textContent=++s1;if(i+1===t){c1[i].classList.add('f');return}await sleep(70)}})();
- const bin=(async()=>{let lo=1,hi=100;while(lo<=hi){if(!alive('hero',id))return;const m=(lo+hi)>>1;c2.forEach((d,i)=>{d.classList.remove('k');d.classList.toggle('out',i+1<lo||i+1>hi)});c2[m-1].classList.add('seen','k');$('#h-c2').textContent=++s2;if(m===t){c2[m-1].classList.add('f');return}await sleep(650);if(m<t)lo=m+1;else hi=m-1}})();
- await Promise.all([lin,bin]);
- if(alive('hero',id))$('#h-msg').textContent=`Linear search needed ${s1} steps. Binary search needed only ${s2}. Same answer, very different amount of work.`;
-}
-$('#h-go').onclick=hero;hero();
+ $('#h-msg').textContent='Each step, both searchers check one box. Watch the step counters.';
+ return(function*(){let i=0,lo=1,hi=100,d1=false,d2=false,s1=0,s2=0;
+  while(true){
+   let a='',b='';
+   if(!d1){c1.forEach(d=>d.classList.remove('k'));c1[i].classList.add('seen','k');s1++;if(i+1===t){c1[i].classList.add('f');d1=true;a=`Linear checks ${i+1}: found it!`}else a=`Linear checks ${i+1}: not ${t}, try the next one.`;i++}
+   if(!d2){const m=(lo+hi)>>1;c2.forEach((d,j)=>{d.classList.remove('k');d.classList.toggle('out',j+1<lo||j+1>hi)});c2[m-1].classList.add('seen','k');s2++;
+    if(m===t){c2[m-1].classList.add('f');d2=true;b=`Binary checks ${m}, the middle of ${lo}–${hi}: found it!`}
+    else if(m<t){b=`Binary checks ${m}, the middle of ${lo}–${hi}: too small, so throw away ${lo}–${m}.`;lo=m+1}
+    else{b=`Binary checks ${m}, the middle of ${lo}–${hi}: too big, so throw away ${m}–${hi}.`;hi=m-1}}
+   else b=`Binary search is already done (${s2} steps).`;
+   $('#h-msg').textContent=`Step ${Math.max(s1,s2)}. ${a} ${b}`;
+   $('#h-c1').textContent=s1;$('#h-c2').textContent=s2;
+   if(d1&&d2){$('#h-msg').textContent=`Linear search needed ${s1} steps. Binary search needed only ${s2}. Same answer, very different amount of work.`;yield'end';return}
+   yield}})()}
+const heroSim=Sim({make:heroMake,go:'#h-go',step:'#h-step',back:'#h-back',reset:'#h-re',speed:'#h-speed',again:'Race again'});heroSim.play();
 
 /* ---------- Loop machine ---------- */
 const LM={one:{r:'Recipe: for each box → look at it once.',f:n=>n},nest:{r:'Recipe: for each box → for each box again → compare the two. (A loop inside a loop.)',f:n=>n*n},half:{r:'Recipe: look at the middle box → throw away half → repeat until one box is left. (Like binary search.)',f:n=>Math.floor(Math.log2(n))+1}};
 let lmMode='one';
 const lmN=()=>+$('#lm-n').value;
 function lmDraw(){
- const n=lmN(),st=$('#lm-stage');$('#lm-nv').textContent=n;$('#lm-recipe').textContent=LM[lmMode].r;$('#lm-count').textContent='0';newRun('lm');
+ const n=lmN(),st=$('#lm-stage');$('#lm-say').textContent='Press Run, or Next step to go slowly.';$('#lm-nv').textContent=n;$('#lm-recipe').textContent=LM[lmMode].r;$('#lm-count').textContent='0';
  if(lmMode==='nest'){st.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;st.innerHTML=Array.from({length:n*n},()=>'<div></div>').join('')}
  else{st.style.gridTemplateColumns=`repeat(${Math.min(n,8)},minmax(0,1fr))`;st.innerHTML=Array.from({length:n},(_,i)=>`<div style="min-height:44px">${i+1}</div>`).join('')}
  const rows=[['One loop','one','var(--blue)'],['Loop in a loop','nest','var(--red)'],['Halving loop','half','var(--gold)']];
  $('#lm-bars').innerHTML=rows.map(([l,k,c])=>`<div class="mbar"><span>${l}</span><span class="t"><i style="width:${LM[k].f(n)/(n*n)*100}%;background:${c}"></i></span><b>${LM[k].f(n)}</b></div>`).join('');
  const m=n*2;$('#lm-double').innerHTML=`If n doubles from ${n} to ${m}: one loop goes ${n} → ${m} steps (×2), loop in a loop goes ${n*n} → ${m*m} steps (×4), halving loop goes ${LM.half.f(n)} → ${LM.half.f(m)} steps (just +1).`;
 }
-async function lmRun(){
- lmDraw();const id=runs.lm,n=lmN(),c=[...$('#lm-stage').children];let k=0;const tick=()=>$('#lm-count').textContent=++k;
- if(lmMode==='one'){for(let i=0;i<n;i++){if(!alive('lm',id))return;c.forEach(d=>d.classList.remove('on'));c[i].classList.add('on','done');tick();await sleep(260)}}
- else if(lmMode==='nest'){const d=Math.max(12,2600/(n*n));for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(!alive('lm',id))return;c.forEach(x=>x.classList.remove('on'));c[i*n+j].classList.add('on','done');tick();await sleep(d)}}
- else{let lo=0,hi=n-1;while(lo<=hi){if(!alive('lm',id))return;const m=(lo+hi)>>1;c.forEach((x,i)=>{x.classList.remove('on');x.classList.toggle('gone',i<lo||i>hi)});c[m].classList.add('on');tick();await sleep(800);if(lo===hi)break;
-  /* worst case: keep the bigger remaining side */ if(hi-m>=m-lo)lo=m+1;else hi=m-1}}
- c.forEach(d=>d.classList.remove('on'));
-}
-chips($('#lm-mode'),b=>{lmMode=b.dataset.m;lmDraw()});
-$('#lm-n').oninput=lmDraw;$('#lm-go').onclick=lmRun;lmDraw();
+function lmMake(){lmDraw();const n=lmN(),c=[...$('#lm-stage').children];let k=0;
+ const tick=()=>$('#lm-count').textContent=++k,clr=()=>c.forEach(d=>d.classList.remove('on'));
+ return(function*(){
+  const say=t=>$('#lm-say').textContent=`Step ${k}: ${t}`;
+  if(lmMode==='one'){for(let i=0;i<n;i++){clr();c[i].classList.add('on','done');tick();say(i===n-1?`look at box ${i+1}. That was the last box: ${n} boxes took ${n} steps.`:`look at box ${i+1}, then move on to the next box.`);yield i===n-1?'end':0}}
+  else if(lmMode==='nest'){for(let i=0;i<n;i++)for(let j=0;j<n;j++){clr();c[i*n+j].classList.add('on','done');tick();const last=i===n-1&&j===n-1;
+   say(last?`compare box ${i+1} with box ${j+1}. Done: ${n} boxes took ${n} × ${n} = ${n*n} steps.`:`outer loop is on box ${i+1}; inner loop compares it with box ${j+1}.`+(j===n-1?` Inner loop finished, so the outer loop moves to box ${i+2}.`:''));yield last?'end':0}}
+  else{let lo=0,hi=n-1;while(true){const m=(lo+hi)>>1;c.forEach((x,i)=>{x.classList.remove('on');x.classList.toggle('gone',i<lo||i>hi)});c[m].classList.add('on');tick();
+   if(lo===hi){say(`only box ${m+1} is left, so look at it. Done in just ${k} steps for ${n} boxes.`);yield'end';return}
+   const keep=hi-m>=m-lo?`${m+2}–${hi+1}`:`${lo+1}–${m}`;say(`boxes ${lo+1}–${hi+1} are left. Look at the middle box, ${m+1}. Not it, so throw away half and keep boxes ${keep}.`);yield;
+   /* worst case: keep the bigger remaining side */ if(hi-m>=m-lo)lo=m+1;else hi=m-1}}})()}
+const lmSim=Sim({make:lmMake,go:'#lm-go',step:'#lm-step',back:'#lm-back',reset:'#lm-re',speed:'#lm-speed',scale:()=>lmMode==='nest'?Math.min(1,4/lmN()):lmMode==='half'?2:1});
+chips($('#lm-mode'),b=>{lmMode=b.dataset.m;lmSim.reset()});
+$('#lm-n').oninput=()=>lmSim.reset();lmSim.reset();
 
 /* ---------- Sorting race ---------- */
 function* bubble(a){const n=a.length;for(let i=0;i<n-1;i++){let sw=false;for(let j=0;j<n-1-i;j++){yield{c:[j,j+1]};if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];sw=true;yield{s:[j,j+1]}}}yield{d:n-1-i};if(!sw)break}yield{all:1}}
@@ -419,66 +541,81 @@ const SORTS=[
  {id:'bubble',name:'Bubble sort',c:'var(--red)',g:bubble,how:'Walk along the line comparing neighbours. If the left one is bigger, swap them. After each walk the biggest one has “bubbled” to the end. Stop when a whole walk makes no swaps.'},
  {id:'selection',name:'Selection sort',c:'var(--blue)',g:selection,how:'Look through everything that is not sorted yet and find the smallest. Swap it to the front. Repeat. Very few swaps, but it always does all the looking.'},
  {id:'insertion',name:'Insertion sort',c:'var(--gold)',g:insertion,how:'Pick up the next card and slide it left until it sits in the right spot, like sorting playing cards in your hand. Super quick when the list is almost sorted.'}];
-$('#s-lanes').innerHTML=SORTS.map(S=>`<div class="lane" id="sl-${S.id}" style="--c:${S.c}"><span class="rank" hidden></span><h3>${S.name}</h3><div class="bars"></div><div class="stat"></div><details><summary>How it works</summary><p style="margin:6px 0 0">${S.how}</p></details></div>`).join('');
+$('#s-lanes').innerHTML=SORTS.map(S=>`<div class="lane" id="sl-${S.id}" style="--c:${S.c}"><span class="rank" hidden></span><h3>${S.name}</h3><div class="bars"></div><div class="stat"></div><div class="say">Press Start race or Next step.</div><details><summary>How it works</summary><p style="margin:6px 0 0">${S.how}</p></details></div>`).join('');
 const sl={base:[],lanes:[],rank:0,running:false};
 const sN=()=>+$('#s-n').value;
 function sNew(){const n=sN(),o=$('#s-order').value;let a=Array.from({length:n},(_,i)=>i+1);
  if(o==='random')shuffle(a);else if(o==='reversed')a.reverse();else if(o==='nearly'){for(let k=0;k<Math.max(1,n/8);k++){const i=rand(0,n-2);[a[i],a[i+1]]=[a[i+1],a[i]]}}
  sl.base=a;sSetup()}
-function sSetup(){newRun('sort');sl.running=false;sl.rank=0;$('#s-go').textContent='Start race';const n=sN();
+function sSetup(){newRun('sort');sl.running=false;sl.rank=0;sl.ticks=0;$('#s-go').textContent='Start race';const n=sN();
  sl.lanes=SORTS.map(S=>{const el=$('#sl-'+S.id),arr=sl.base.slice(),bars=el.querySelector('.bars');
-  bars.innerHTML=arr.map(v=>`<div class="bar" style="height:${v/n*100}%"><span>${n<=16?v:''}</span></div>`).join('');el.querySelector('.rank').hidden=true;
+  bars.innerHTML=arr.map(v=>`<div class="bar" style="height:${v/n*100}%"><span>${n<=16?v:''}</span></div>`).join('');el.querySelector('.rank').hidden=true;el.querySelector('.say').textContent='Press Start race or Next step.';
   return{S,el,arr,it:S.g(arr),bars:[...bars.children],c:0,s:0,fin:false}});
- sStats();$('#s-result').textContent=`Worst case for ${n} items: about ${fmt(n*(n-1)/2)} looks for each of these sorts.`}
-function sStep(L){const n=sN();while(true){const r=L.it.next();if(r.done){L.fin=true;return}const e=r.value;
+ sStats();$('#s-back').disabled=true;$('#s-result').textContent=`Worst case for ${n} items: about ${fmt(n*(n-1)/2)} looks for each of these sorts.`}
+function sSay(L,t){L.el.querySelector('.say').textContent=`Step ${L.c+L.s}: ${t}`}
+function sStep(L){const n=sN(),id=L.S.id;while(true){const r=L.it.next();if(r.done){L.fin=true;return}const e=r.value;
  L.bars.forEach(b=>b.classList.remove('cmp','swp'));
- if(e.c){L.c++;e.c.forEach(i=>L.bars[i].classList.add('cmp'));return}
- if(e.s){L.s++;e.s.forEach(i=>{const b=L.bars[i];b.style.height=L.arr[i]/n*100+'%';b.firstChild.textContent=n<=16?L.arr[i]:'';b.classList.add('swp')});return}
+ if(e.c){L.c++;e.c.forEach(i=>L.bars[i].classList.add('cmp'));const[i,j]=e.c,x=L.arr[i],y=L.arr[j];
+  sSay(L,id==='selection'?(y<x?`is ${y} smaller than ${x}, the smallest found so far? Yes, so ${y} becomes the new smallest.`:`is ${y} smaller than ${x}, the smallest found so far? No, keep looking.`)
+   :id==='insertion'?(x>y?`${y} is smaller than ${x} on its left, so slide ${y} one place left.`:`${y} is not smaller than ${x} on its left, so ${y} has found its spot.`)
+   :(x>y?`compare neighbours ${x} and ${y}: wrong order, so swap them.`:`compare neighbours ${x} and ${y}: right order, leave them.`));return}
+ if(e.s){L.s++;e.s.forEach(i=>{const b=L.bars[i];b.style.height=L.arr[i]/n*100+'%';b.firstChild.textContent=n<=16?L.arr[i]:'';b.classList.add('swp')});const[i,j]=e.s;
+  sSay(L,id==='selection'?`swap the smallest, ${L.arr[i]}, into position ${i+1}. It is now in its final place.`:`swap: ${L.arr[i]} and ${L.arr[j]} change places.`);return}
  if('d' in e){L.bars[e.d].classList.add('ok');continue}
- if(e.all){L.bars.forEach(b=>b.classList.add('ok'));L.fin=true;return}}}
+ if(e.all){L.bars.forEach(b=>b.classList.add('ok'));L.fin=true;L.el.querySelector('.say').textContent=`Sorted! ${L.c} looks + ${L.s} swaps = ${L.c+L.s} steps.`;return}}}
 function sStats(){for(const L of sl.lanes){L.el.querySelector('.stat').innerHTML=`<span>Looks <b>${L.c}</b></span><span>Swaps <b>${L.s}</b></span><span>Total steps <b>${L.c+L.s}</b></span>`;
  if(L.fin&&!L.rk){L.rk=++sl.rank;const r=L.el.querySelector('.rank');r.hidden=false;r.textContent=['','1st','2nd','3rd'][L.rk]}}
  if(sl.lanes.every(L=>L.fin)){const o=[...sl.lanes].sort((a,b)=>a.c+a.s-(b.c+b.s));$('#s-result').textContent=`Finished! ${o.map(L=>`${L.S.name}: ${L.c+L.s} steps`).join(' · ')}`;$('#s-go').textContent='Race again';sl.running=false}}
-function sTick(){for(const L of sl.lanes)if(!L.fin)sStep(L);sStats()}
+function sTick(){for(const L of sl.lanes)if(!L.fin)sStep(L);sl.ticks++;sStats();$('#s-back').disabled=!sl.ticks}
+$('#s-back').onclick=()=>{if(sl.running){newRun('sort');sl.running=false}const t=sl.ticks-1;if(t<0)return;sSetup();for(let k=0;k<t;k++)sTick();$('#s-back').disabled=!sl.ticks;$('#s-go').textContent=sl.ticks?'Keep going':'Start race'};
 async function sRace(){if(sl.running){newRun('sort');sl.running=false;$('#s-go').textContent='Keep going';return}
  if(sl.lanes.every(L=>L.fin))sSetup();sl.running=true;$('#s-go').textContent='Pause';const id=runs.sort;
  while(alive('sort',id)&&sl.lanes.some(L=>!L.fin)){sTick();await sleep([0,420,180,70,25,6][+$('#s-speed').value])}
  if(alive('sort',id)){sl.running=false}}
-$('#s-go').onclick=sRace;$('#s-step').onclick=()=>{if(sl.running){newRun('sort');sl.running=false;$('#s-go').textContent='Keep going'}if(sl.lanes.every(L=>L.fin))sSetup();sTick()};
-$('#s-new').onclick=sNew;$('#s-n').onchange=sNew;$('#s-order').onchange=sNew;sNew();
+$('#s-go').onclick=sRace;$('#s-step').onclick=()=>{if(sl.running){newRun('sort');sl.running=false}if(sl.lanes.every(L=>L.fin))sSetup();sTick();if(sl.lanes.some(L=>!L.fin))$('#s-go').textContent='Keep going'};
+$('#s-new').onclick=sNew;$('#s-re').onclick=sSetup;$('#s-n').onchange=sNew;$('#s-order').onchange=sNew;sNew();
 
 /* ---------- Searching race ---------- */
 function* linear(a,t){for(let i=0;i<a.length;i++){yield{k:i};if(a[i]===t){yield{f:i};return}}yield{nf:1}}
 function* binary(a,t){let lo=0,hi=a.length-1;while(lo<=hi){const m=(lo+hi)>>1;yield{lo,hi,k:m};if(a[m]===t){yield{f:m};return}if(a[m]<t)lo=m+1;else hi=m-1}yield{lo:1,hi:0,nf:1}}
 function* jump(a,t){const n=a.length,s=Math.max(1,Math.floor(Math.sqrt(n)));let st=0;
- while(st<n){const e=Math.min(st+s,n)-1;yield{lo:st,hi:n-1,k:e};if(a[e]===t){yield{f:e};return}
+ while(st<n){const e=Math.min(st+s,n)-1;yield{lo:st,hi:n-1,k:e,j:1};if(a[e]===t){yield{f:e};return}
   if(a[e]>t){yield{lo:st,hi:e};for(let x=st;x<e;x++){yield{k:x};if(a[x]===t){yield{f:x};return}if(a[x]>t)break}yield{nf:1};return}
   st=e+1}yield{nf:1}}
 const SEARCH=[
  {id:'linear',name:'Linear search',c:'var(--red)',g:linear,how:'Start at the first box and check every box in turn until you find it or run out of boxes.',w:n=>n},
  {id:'binary',name:'Binary search',c:'var(--blue)',g:binary,how:'Check the middle box. If your number is bigger, throw away the left half; if smaller, throw away the right half. Repeat on what is left.',w:n=>Math.floor(Math.log2(n))+1},
  {id:'jump',name:'Jump search',c:'var(--gold)',g:jump,how:'Jump ahead in big steps (about √n boxes at a time) until you pass your number, then step back through that one block, box by box.',w:n=>2*Math.floor(Math.sqrt(n))}];
-$('#q-lanes').innerHTML=SEARCH.map(S=>`<div class="lane" id="ql-${S.id}" style="--c:${S.c}"><h3>${S.name}</h3><div class="strip"></div><div class="stat"></div><div class="res"></div><details><summary>How it works</summary><p style="margin:6px 0 0">${S.how}</p></details></div>`).join('');
+$('#q-lanes').innerHTML=SEARCH.map(S=>`<div class="lane" id="ql-${S.id}" style="--c:${S.c}"><h3>${S.name}</h3><div class="strip"></div><div class="stat"></div><div class="say">Press Start race or Next step.</div><div class="res"></div><details><summary>How it works</summary><p style="margin:6px 0 0">${S.how}</p></details></div>`).join('');
 const sr={arr:[],t:0,sorted:true,lanes:[],running:false};
 function qNew(){const n=+$('#q-n').value;let v=rand(1,4);sr.arr=Array.from({length:n},()=>v+=rand(1,4));if(!sr.sorted)shuffle(sr.arr);sr.t=sr.arr[rand(0,n-1)];qSetup()}
-function qSetup(){newRun('srch');sr.running=false;$('#q-go').textContent='Start race';const n=sr.arr.length;
+function qSetup(){newRun('srch');sr.running=false;sr.ticks=0;$('#q-go').textContent='Start race';const n=sr.arr.length;
  $('#q-pick').innerHTML=sr.arr.map((v,i)=>`<button data-i="${i}" class="${v===sr.t?'t':''}" aria-label="Search for ${v}">${v}</button>`).join('');
  const present=sr.arr.includes(sr.t);$('#q-target').textContent=`Looking for: ${sr.t}${present?'':' (not in the list)'}`;
- sr.lanes=SEARCH.map(S=>{const el=$('#ql-'+S.id),st=el.querySelector('.strip');st.innerHTML=sr.arr.map(v=>`<div>${v}</div>`).join('');el.querySelector('.res').textContent='';el.querySelector('.res').className='res';
+ sr.lanes=SEARCH.map(S=>{const el=$('#ql-'+S.id),st=el.querySelector('.strip');st.innerHTML=sr.arr.map(v=>`<div>${v}</div>`).join('');el.querySelector('.res').textContent='';el.querySelector('.res').className='res';el.querySelector('.say').textContent='Press Start race or Next step.';
   return{S,el,cells:[...st.children],it:S.g(sr.arr,sr.t),k:0,fin:false}});
- qStats();$('#q-result').textContent=`Worst case for ${n} items: linear ${SEARCH[0].w(n)} checks, binary ${SEARCH[1].w(n)}, jump about ${SEARCH[2].w(n)}.`}
+ qStats();$('#q-back').disabled=true;$('#q-result').textContent=`Worst case for ${n} items: linear ${SEARCH[0].w(n)} checks, binary ${SEARCH[1].w(n)}, jump about ${SEARCH[2].w(n)}.`}
+function qSay(L,e){const v=sr.arr[e.k],t=sr.t,p=e.k+1,id=L.S.id;let m;
+ if(id==='linear')m=v===t?`box ${p} holds ${v}. Found it!`:`box ${p} holds ${v}. Not ${t}, so move on to the next box.`;
+ else if(id==='binary')m=`boxes ${e.lo+1}–${e.hi+1} are left. The middle one is box ${p}, holding ${v}. `+(v===t?'Found it!':v<t?`${v} is smaller than ${t}, so throw away the left half.`:`${v} is bigger than ${t}, so throw away the right half.`);
+ else if(e.j)m=`jump ahead to box ${p}, holding ${v}. `+(v===t?'Found it!':v<t?`Still smaller than ${t}, so jump again.`:`Bigger than ${t}, so we jumped past it. Walk back through this block.`);
+ else m=`walk through the block: box ${p} holds ${v}. `+(v===t?'Found it!':v>t?`Bigger than ${t}, so it isn't in the list.`:'Not it, next box.');
+ L.el.querySelector('.say').textContent=`Step ${L.k}: ${m}`}
 function qStep(L){while(true){const r=L.it.next();if(r.done){L.fin=true;return}const e=r.value;
  if('lo' in e)L.cells.forEach((d,i)=>d.classList.toggle('out',i<e.lo||i>e.hi));
- if('k' in e){L.cells.forEach(d=>d.classList.remove('k'));L.cells[e.k].classList.add('seen','k');L.k++;return}
+ if('k' in e){L.cells.forEach(d=>d.classList.remove('k'));L.cells[e.k].classList.add('seen','k');L.k++;qSay(L,e);return}
  if('f' in e){L.cells.forEach(d=>d.classList.remove('k'));L.cells[e.f].classList.add('f');L.res=`Found it in box ${e.f+1}.`;L.fin=true;return}
  if(e.nf){L.cells.forEach(d=>d.classList.remove('k'));const present=sr.arr.includes(sr.t);L.bad=present;L.res=present?'Said “not in the list”, but it is! This method needs a sorted list.':'Correctly says it is not in the list.';L.fin=true;return}}}
 function qStats(){for(const L of sr.lanes){L.el.querySelector('.stat').innerHTML=`<span>Checks <b>${L.k}</b></span>`;const r=L.el.querySelector('.res');if(L.fin){r.textContent=L.res;r.classList.toggle('bad',!!L.bad)}}
  if(sr.lanes.every(L=>L.fin)){$('#q-result').textContent='Finished! '+sr.lanes.map(L=>`${L.S.name}: ${L.k} checks`).join(' · ');$('#q-go').textContent='Race again';sr.running=false}}
 async function qRace(){if(sr.running){newRun('srch');sr.running=false;$('#q-go').textContent='Keep going';return}
  if(sr.lanes.every(L=>L.fin))qSetup();sr.running=true;$('#q-go').textContent='Pause';const id=runs.srch;
- while(alive('srch',id)&&sr.lanes.some(L=>!L.fin)){for(const L of sr.lanes)if(!L.fin)qStep(L);qStats();await sleep([0,750,420,220,90,30][+$('#q-speed').value])}}
+ while(alive('srch',id)&&sr.lanes.some(L=>!L.fin)){qTick();await sleep([0,750,420,220,90,30][+$('#q-speed').value])}}
 $('#q-pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sr.t=sr.arr[+b.dataset.i];qSetup()});
-$('#q-go').onclick=qRace;$('#q-new').onclick=qNew;$('#q-n').onchange=qNew;
+$('#q-go').onclick=qRace;$('#q-re').onclick=qSetup;
+function qTick(){for(const L of sr.lanes)if(!L.fin)qStep(L);sr.ticks++;qStats();$('#q-back').disabled=!sr.ticks}
+$('#q-back').onclick=()=>{if(sr.running){newRun('srch');sr.running=false}const t=sr.ticks-1;if(t<0)return;qSetup();for(let k=0;k<t;k++)qTick();$('#q-go').textContent=sr.ticks?'Keep going':'Start race'};
+$('#q-step').onclick=()=>{if(sr.running){newRun('srch');sr.running=false}if(sr.lanes.every(L=>L.fin))qSetup();qTick();if(sr.lanes.some(L=>!L.fin))$('#q-go').textContent='Keep going'};$('#q-new').onclick=qNew;$('#q-n').onchange=qNew;
 $('#q-miss').onclick=()=>{const set=new Set(sr.arr),mx=Math.max(...sr.arr);let v;do v=rand(2,mx-1);while(set.has(v));sr.t=v;qSetup()};
 chips($('#q-sorted'),b=>{sr.sorted=b.dataset.v==='1';qNew()});qNew();
 
@@ -516,23 +653,25 @@ function chart(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L
 const ro=new ResizeObserver(chart);ro.observe(svg);
 
 /* ---------- Memory ---------- */
-const cupSteps=[['','', '', 'Press the button to swap A and B, one step at a time.'],['a','t','','Step 1: copy Box A into the spare box, so we don’t lose it.'],['b','a','','Step 2: copy Box B into Box A.'],['t','b','','Step 3: copy the spare box into Box B. Swapped! The spare box was the only extra memory needed.']];
-let cupI=0,cv={a:7,b:3,t:''};
-$('#c-go').onclick=()=>{cupI=cupI%3+1;if(cupI===1)cv.t=cv.a;else if(cupI===2)cv.a=cv.b;else{cv.b=cv.t;cv.t=''}
- const hot={1:'t',2:'a',3:'b'}[cupI];['a','b','t'].forEach(k=>{const el=$('#c-'+k);el.textContent=cv[k];el.classList.toggle('hot',k===hot)});$('#c-msg').textContent=cupSteps[cupI][3];$('#c-go').textContent=cupI===3?'Swap them back':'Next swap step'};
+const CUP=[{a:7,b:3,t:'',h:'',m:'Press Next step to swap A and B, one step at a time.'},{a:7,b:3,t:7,h:'t',m:'Step 1: copy Box A into the spare box, so we don’t lose it.'},{a:3,b:3,t:7,h:'a',m:'Step 2: copy Box B into Box A.'},{a:3,b:7,t:'',h:'b',m:'Step 3: copy the spare box into Box B. Swapped! The spare box was the only extra memory needed.'}];
+let cupI=0;
+function cupDraw(){const c=CUP[cupI];['a','b','t'].forEach(k=>{const el=$('#c-'+k);el.textContent=c[k];el.classList.toggle('hot',k===c.h)});$('#c-msg').textContent=c.m;$('#c-go').textContent=cupI===3?'Start over':'Next step';$('#c-back').disabled=!cupI}
+$('#c-go').onclick=()=>{cupI=(cupI+1)%4;cupDraw()};$('#c-back').onclick=()=>{if(cupI)cupI--;cupDraw()};cupDraw();
 const MR=[{l:'Any of our 3 sorts (swap in place)',b:n=>1},{l:'Any of our 3 searches',b:n=>3},{l:'Make a sorted copy of the list',b:n=>n},{l:'Write down a result for every pair',b:n=>n*n}];
 const bytes=b=>{const u=['bytes','KB','MB','GB','TB','PB','EB'];let i=0;while(b>=1024&&i<u.length-1){b/=1024;i++}return (i?b.toFixed(b<10?1:0):fmt(b))+' '+u[i]};
 const PHONE=8*1024**3,MAXL=19.5,phoneAt=Math.log10(PHONE)/MAXL*100;
 function mDraw(){const n=Math.round(10**+$('#m-n').value);$('#m-nv').textContent=fmt(n);
  $('#m-rows').innerHTML=MR.map(r=>{const bx=r.b(n),by=bx*8,over=by>PHONE;return`<div class="mrow"><div class="top"><span>${r.l}</span><span>${big(bx)} box${bx===1?'':'es'} · ${bytes(by)}</span></div><div class="t"><i class="${over?'over':''}" style="width:${Math.max(1.5,Math.log10(by)/MAXL*100)}%"></i><s style="left:${phoneAt}%"></s></div>${over?'<div style="color:var(--red);font-weight:800;font-size:14px">Too big for the phone!</div>':''}</div>`}).join('')}
 $('#m-n').oninput=mDraw;mDraw();
-async function att(){const id=newRun('att');const pres=shuffle(Array.from({length:40},(_,i)=>i+1)).slice(0,30);const roll=rand(1,40);const isIn=pres.includes(roll);
+function attMake(){const pres=shuffle(Array.from({length:40},(_,i)=>i+1)).slice(0,30),roll=rand(1,40),isIn=pres.includes(roll);
  $('#a-roll').textContent=roll;$('#a-list').innerHTML=pres.map(v=>`<div>${v}</div>`).join('');$('#a-sheet').innerHTML=Array.from({length:40},(_,i)=>`<div>${pres.includes(i+1)?'✓':'·'}</div>`).join('');
  const sh=[...$('#a-sheet').children];sh[roll-1].classList.add(isIn?'f':'k');$('#a-c2').textContent=`1 look · 40 boxes of memory, always. Answer: ${isIn?'present':'absent'}.`;
- const L=[...$('#a-list').children];let k=0;$('#a-c1').textContent='';
- for(let i=0;i<L.length;i++){if(!alive('att',id))return;L.forEach(d=>d.classList.remove('k'));L[i].classList.add('seen','k');k++;$('#a-c1').textContent=`${k} looks so far…`;if(pres[i]===roll){L[i].classList.add('f');break}await sleep(110)}
- $('#a-c1').textContent=`${k} looks · no extra memory. Answer: ${isIn?'present':'absent (had to check everyone)'}.`}
-$('#a-go').onclick=att;att();
+ const L=[...$('#a-list').children];$('#a-c1').textContent='Press Start checking or Next step.';
+ return(function*(){for(let i=0;i<L.length;i++){L.forEach(d=>d.classList.remove('k'));L[i].classList.add('seen','k');
+  if(pres[i]===roll){L[i].classList.add('f');$('#a-c1').textContent=`Look ${i+1}: roll number ${pres[i]}. Found! ${i+1} looks, no extra memory. Answer: present.`;yield'end';return}
+  if(i===L.length-1){$('#a-c1').textContent=`${i+1} looks · no extra memory. Answer: absent (had to check everyone).`;yield'end';return}
+  $('#a-c1').textContent=`Look ${i+1}: roll number ${pres[i]}. Not ${roll}, keep scanning.`;yield}})()}
+const attSim=Sim({make:attMake,go:'#a-go',step:'#a-step',back:'#a-back',fresh:'#a-new',speed:'#a-speed',label:'Start checking',again:'Try a new roll number',scale:()=>.5});attSim.reset();
 
 /* ---------- Choosing helpers ---------- */
 function helper(root,out,decide){const st={};root.querySelectorAll('.chips').forEach(c=>{st[c.dataset.k]=pressed(c).dataset.v;chips(c,b=>{st[c.dataset.k]=b.dataset.v;out.innerHTML=decide(st)})});out.innerHTML=decide(st)}
@@ -546,20 +685,53 @@ helper($('#ho'),$('#ho-out'),s=>{
  if(s.costly==='y')return'<b>Selection sort</b>It makes at most one swap per item (n − 1 swaps in total), the fewest of the three. Great when moving things is the expensive part.';
  return'<b>Insertion sort</b>For small, jumbled lists it is usually the quickest of the three. Bubble sort is mainly useful for learning how sorting works.'});
 
-/* ---------- Puzzle 1: guess ---------- */
+/* ---------- Puzzles: menu + shared engine ---------- */
+const PZ=$$('.pzl');let pzI=0;
+$('#pmenu').innerHTML=PZ.map((b,i)=>`<button data-p="${b.id}" aria-pressed="false">${i+1}. ${b.dataset.t}<small>${b.dataset.k}</small></button>`).join('');
+function pzShow(i){pzI=(i+PZ.length)%PZ.length;PZ.forEach((b,j)=>b.classList.toggle('on',j===pzI));$$('#pmenu button').forEach((b,j)=>b.setAttribute('aria-pressed',j===pzI))}
+$('#pmenu').onclick=e=>{const b=e.target.closest('button');if(b)pzShow($$('#pmenu button').indexOf(b))};
+$('#pz-prev').onclick=()=>{pzShow(pzI-1);$('#pzs').scrollIntoView({block:'nearest'})};$('#pz-next').onclick=()=>{pzShow(pzI+1);$('#pzs').scrollIntoView({block:'nearest'})};pzShow(0);
+const solved=id=>{const b=$(`#pmenu [data-p="${id}"]`);if(b)b.classList.add('solved')};
+const pick=a=>a[rand(0,a.length-1)];
+const mk=(q,right,wrong,w)=>{const o=shuffle([right,...wrong]);return{q,o,a:o.indexOf(right),w}};
+const keep=(q,o,a,w)=>({q,o,a,w});
+const fixed=list=>{let ord=[];return i=>{if(i===0)ord=shuffle(list.map((_,k)=>k));const[q,o,a,w]=list[ord[i]];return{q,o,a,w}}};
+function engine(id,gen,rounds,numeric){const box=$('#'+id),w=box.querySelector('.play');
+ w.innerHTML=`<p class="mq"></p>${numeric?'<div class="row"><input type="number" class="ni" aria-label="Your answer" style="width:170px"><button class="go ck">Check</button></div>':'<div class="opts"></div>'}<div class="fb" aria-live="polite"></div><div class="row"><button class="nx">Next question</button><span class="sc" style="font-weight:800"></span></div>`;
+ const q=w.querySelector('.mq'),o=w.querySelector('.opts'),fb=w.querySelector('.fb'),nx=w.querySelector('.nx'),sc=w.querySelector('.sc'),ni=w.querySelector('.ni');
+ let i=0,score=0,cur,done=false;
+ function draw(){cur=gen(i);done=false;q.textContent=`${i+1} of ${rounds}. ${cur.q}`;if(o)o.innerHTML=cur.o.map((t,j)=>`<button data-i="${j}">${t}</button>`).join('');else{ni.value='';ni.disabled=false}
+  fb.textContent='';nx.disabled=true;nx.textContent=i===rounds-1?'See my score':'Next question';sc.textContent=`Score: ${score}`}
+ function mark(ok){done=true;if(ok)score++;fb.textContent=(ok?'Correct! ':`Not quite. ${numeric?`The answer is ${fmt(cur.a)}. `:''}`)+cur.w;sc.textContent=`Score: ${score}`;nx.disabled=false}
+ if(o){o.onclick=e=>{const b=e.target.closest('button');if(!b||done)return;const j=+b.dataset.i;[...o.children].forEach((x,k)=>{if(k===cur.a)x.classList.add('ok');else if(k===j)x.classList.add('no')});mark(j===cur.a)}}
+ else{const check=()=>{if(done)return;const v=parseFloat(ni.value);if(isNaN(v)){fb.textContent='Type a number first.';return}ni.disabled=true;mark(v===cur.a)};w.querySelector('.ck').onclick=check;ni.addEventListener('keydown',e=>{if(e.key==='Enter')check()})}
+ nx.onclick=()=>{if(i<0){i=0;score=0;draw()}else if(i<rounds-1){i++;draw()}
+  else{q.textContent=`You scored ${score} out of ${rounds}. ${score===rounds?'Perfect!':score>=rounds*.7?'Great work!':'Have another go. You get new questions each time.'}`;if(o)o.innerHTML='';else ni.disabled=true;fb.textContent='';nx.textContent='Play again';if(score>=rounds*.7)solved(id);i=-1}};
+ draw()}
+
+/* ---------- Guess my number ---------- */
 const g1={};
 function p1New(){Object.assign(g1,{secret:rand(1,100),lo:1,hi:100,tries:0,over:false});$('#p1-fb').textContent='Make your first guess.';$('#p1-in').value='';p1Draw()}
 function p1Draw(){$('#p1-rng').innerHTML=Array.from({length:100},(_,i)=>`<i class="${i+1<g1.lo||i+1>g1.hi?'x':''}"></i>`).join('')}
 function p1Guess(){if(g1.over)return;const v=parseInt($('#p1-in').value,10);if(!(v>=1&&v<=100)){$('#p1-fb').textContent='Type a whole number from 1 to 100.';return}
  g1.tries++;let m;
- if(v===g1.secret){g1.over=true;g1.lo=g1.hi=v;m=`Yes, it's ${v}! You took ${g1.tries} guess${g1.tries>1?'es':''}. `+(g1.tries<=7?'That’s binary-search level!':'Tip: always guess the middle of what’s left and you’ll never need more than 7.')}
+ if(v===g1.secret){g1.over=true;g1.lo=g1.hi=v;solved('pz-guess');m=`Yes, it's ${v}! You took ${g1.tries} guess${g1.tries>1?'es':''}. `+(g1.tries<=7?'That’s binary-search level!':'Tip: always guess the middle of what’s left and you’ll never need more than 7.')}
  else if(v<g1.secret){g1.lo=Math.max(g1.lo,v+1);m=`Higher than ${v}. It's between ${g1.lo} and ${g1.hi}.`}
  else{g1.hi=Math.min(g1.hi,v-1);m=`Lower than ${v}. It's between ${g1.lo} and ${g1.hi}.`}
  $('#p1-fb').textContent=`Guess ${g1.tries}: ${m}`;p1Draw();$('#p1-in').select()}
 $('#p1-go').onclick=p1Guess;$('#p1-in').addEventListener('keydown',e=>{if(e.key==='Enter')p1Guess()});$('#p1-new').onclick=p1New;
 $('#p1-hint').onclick=()=>{if(!g1.over)$('#p1-fb').textContent=`Hint: the middle of ${g1.lo}–${g1.hi} is ${Math.floor((g1.lo+g1.hi)/2)}. Guessing the middle cuts the possibilities in half.`};p1New();
 
-/* ---------- Puzzle 2: swap ---------- */
+/* ---------- Flip the cards ---------- */
+const fl={};
+function flNew(){let v=rand(1,4);fl.a=Array.from({length:31},()=>v+=rand(1,5));fl.t=pick(fl.a);fl.n=0;fl.done=false;$('#fl-t').textContent=fl.t;$('#fl-n').textContent=0;
+ $('#fl-fb').textContent='Turn over a card. Where would binary search start?';$('#fl-cards').innerHTML=fl.a.map((_,i)=>`<button data-i="${i}" aria-label="Card ${i+1}">?</button>`).join('')}
+$('#fl-cards').onclick=e=>{const b=e.target.closest('button');if(!b||fl.done||b.classList.contains('seen'))return;const v=fl.a[+b.dataset.i];b.textContent=v;b.classList.add('seen');$('#fl-n').textContent=++fl.n;
+ if(v===fl.t){b.classList.add('f');fl.done=true;$('#fl-fb').textContent=`Found ${fl.t} in ${fl.n} turn${fl.n>1?'s':''}! `+(fl.n<=5?'Binary-search level.':'Binary search never needs more than 5: always turn the middle card of the range that is left.');if(fl.n<=5)solved('pz-flip')}
+ else $('#fl-fb').textContent=v<fl.t?`${v} is smaller than ${fl.t}, so ${fl.t} must be further right.`:`${v} is bigger than ${fl.t}, so ${fl.t} must be further left.`};
+$('#fl-new').onclick=flNew;flNew();
+
+/* ---------- Swap to sort ---------- */
 const sp={a:[],sel:null,s:0,min:0};
 const inv=a=>{let c=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]>a[j])c++;return c};
 function p2New(){do sp.a=shuffle([1,2,3,4,5,6,7]);while(inv(sp.a)<7);sp.sel=null;sp.s=0;sp.min=inv(sp.a);$('#p2-fb').textContent='';$('#p2-min').textContent=`Fewest possible: ${sp.min}`;p2Draw()}
@@ -567,17 +739,54 @@ function p2Draw(){$('#p2-cards').innerHTML=sp.a.map((v,i)=>`<button data-i="${i}
 $('#p2-cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||inv(sp.a)===0)return;const i=+b.dataset.i;
  if(sp.sel===null||sp.sel===i){sp.sel=sp.sel===i?null:i}
  else if(Math.abs(i-sp.sel)===1){[sp.a[i],sp.a[sp.sel]]=[sp.a[sp.sel],sp.a[i]];sp.s++;sp.sel=null;
-  if(inv(sp.a)===0)$('#p2-fb').textContent=sp.s===sp.min?`Perfect! ${sp.s} swaps is the fewest possible. Every swap fixed exactly one pair that was out of order, just like bubble sort.`:`Sorted in ${sp.s} swaps. The fewest possible was ${sp.min}: count the pairs that are in the wrong order and each good swap fixes one.`}
+  if(inv(sp.a)===0){solved('pz-swap');$('#p2-fb').textContent=sp.s===sp.min?`Perfect! ${sp.s} swaps is the fewest possible. Every swap fixed exactly one pair that was out of order, just like bubble sort.`:`Sorted in ${sp.s} swaps. The fewest possible was ${sp.min}: count the pairs that are in the wrong order and each good swap fixes one.`}}
  else{sp.sel=i;$('#p2-fb').textContent='You can only swap cards that sit right next to each other.'}
  p2Draw()});
 $('#p2-new').onclick=p2New;p2New();
 
-/* ---------- Puzzle 3: order ---------- */
+/* ---------- Pick the smallest (selection) ---------- */
+const se={};
+function seNew(){se.a=shuffle(Array.from({length:40},(_,i)=>i+10)).slice(0,7);se.k=0;se.m=0;$('#se-m').textContent=0;$('#se-fb').textContent='Tap the smallest card in the white part.';seDraw()}
+function seDraw(){$('#se-cards').innerHTML=se.a.map((v,i)=>`<button data-i="${i}" class="${i<se.k?'ok':''}" aria-label="Card ${v}">${v}</button>`).join('')}
+$('#se-cards').onclick=e=>{const b=e.target.closest('button');if(!b||se.k>=se.a.length-1)return;const i=+b.dataset.i;if(i<se.k)return;const rest=se.a.slice(se.k),mn=Math.min(...rest);
+ if(se.a[i]===mn){[se.a[i],se.a[se.k]]=[se.a[se.k],se.a[i]];se.k++;const looks=rest.length-1;
+  if(se.k===se.a.length-1){se.k++;$('#se-fb').textContent=`Sorted with ${se.m} mistake${se.m===1?'':'s'}! A computer compares 6 + 5 + 4 + 3 + 2 + 1 = 21 pairs to do this. That's the n × n ÷ 2 of selection sort.`;if(!se.m)solved('pz-sel')}
+  else $('#se-fb').textContent=`Yes, ${mn} is the smallest. To be sure, a computer had to compare ${looks} pair${looks>1?'s':''} here.`}
+ else{se.m++;$('#se-m').textContent=se.m;$('#se-fb').textContent=`Not quite: there is a card smaller than ${se.a[i]} in the white part.`}
+ seDraw()};
+$('#se-new').onclick=seNew;seNew();
+
+/* ---------- Where does the card go? (insertion) ---------- */
+const ins={};
+function inNew(){ins.d=shuffle(Array.from({length:40},(_,i)=>i+10)).slice(0,7);ins.h=[ins.d.shift()];ins.m=0;$('#in-m').textContent=0;$('#in-fb').textContent='Tap the gap where the next card belongs.';inDraw()}
+function inDraw(){const h=ins.h,x=ins.d[0],more=x!=null;$('#in-next').textContent=more?x:'none left';
+ const gap=g=>more?`<button class="gap" data-g="${g}" aria-label="Put the card here">+</button>`:'';
+ $('#in-hand').innerHTML=h.map((v,i)=>gap(i)+`<span class="cd">${v}</span>`).join('')+gap(h.length)}
+$('#in-hand').onclick=e=>{const b=e.target.closest('.gap');if(!b)return;const g=+b.dataset.g,x=ins.d[0],h=ins.h,c=h.filter(v=>v<x).length;
+ if(g===c){h.splice(g,0,x);ins.d.shift();const slid=h.length-1-g;
+  if(ins.d.length)$('#in-fb').textContent=`Correct! ${x} slid left past ${slid} card${slid===1?'':'s'}.`;
+  else{$('#in-fb').textContent=`All sorted with ${ins.m} mistake${ins.m===1?'':'s'}! Each card slid left only as far as it needed to. On an almost-sorted hand cards barely move, which is why insertion sort is fast there.`;if(!ins.m)solved('pz-ins')}}
+ else{ins.m++;$('#in-m').textContent=ins.m;$('#in-fb').textContent=g<c?`Too far left: ${h[g]} is smaller than ${x}, so ${x} goes after it.`:`Too far right: ${h[g-1]} is bigger than ${x}, so ${x} goes before it.`}
+ inDraw()};
+$('#in-new').onclick=inNew;inNew();
+
+/* ---------- Best jump size ---------- */
+const jp={};const jpW=s=>Math.ceil(jp.n/s)+s-1;
+function jpNew(){jp.n=pick([49,64,81,100]);const r=$('#jp-s');r.max=Math.floor(jp.n/2);r.value=2;jp.min=Math.min(...Array.from({length:jp.n},(_,i)=>jpW(i+1)));$('#jp-n').textContent=jp.n;$('#jp-fb').textContent='';jpDraw()}
+function jpDraw(){const s=+$('#jp-s').value;$('#jp-sv').textContent=s;$('#jp-strip').innerHTML=Array.from({length:jp.n},(_,i)=>`<div class="${(i+1)%s===0?'k':''}">${i+1}</div>`).join('');
+ $('#jp-w').textContent=`Worst case with s = ${s}: up to ${Math.ceil(jp.n/s)} jumps + ${s-1} steps back = ${jpW(s)} checks.`}
+$('#jp-s').oninput=()=>{$('#jp-fb').textContent='';jpDraw()};
+$('#jp-lock').onclick=()=>{const s=+$('#jp-s').value;if(jpW(s)===jp.min){$('#jp-fb').textContent=`Yes! ${jpW(s)} checks is the best possible. Notice that ${s} × ${s} = ${jp.n}: the best jump is the square root of n. That's why jump search uses √n.`;solved('pz-jump')}
+ else $('#jp-fb').textContent=`${jpW(s)} checks works, but another jump size gives fewer. Keep sliding!`};
+$('#jp-new').onclick=jpNew;jpNew();
+
+/* ---------- Slowest to fastest ---------- */
 const T3=[['Constant','same steps for any n'],['Halving · log n','binary search'],['Square root · √n','jump search'],['Linear · n','linear search'],['n log n','merge sort'],['n × n','bubble sort']];
 let p3=[];
 function p3New(){p3=[];const idx=shuffle([0,1,2,3,4,5]);$('#p3-tiles').innerHTML=idx.map(k=>`<button data-k="${k}">${T3[k][0]}<small>${T3[k][1]}</small></button>`).join('');$('#p3-fb').textContent=''}
 $('#p3-tiles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.o||p3.length===6)return;p3.push(+b.dataset.k);b.dataset.o=p3.length;
  if(p3.length===6){let right=0;$$('#p3-tiles button').forEach(t=>{const ok=+t.dataset.o-1===+t.dataset.k;if(ok)right++;t.classList.add(ok?'ok':'no')});
+  if(right===6)solved('pz-order');
   $('#p3-fb').textContent=right===6?'All six in the right order! From slowest growth to fastest: 1, log n, √n, n, n log n, n × n.':`${right} of 6 in the right place. The correct order is: 1, log n, √n, n, n log n, n × n. Try again!`}});
 $('#p3-new').onclick=p3New;p3New();
 
@@ -593,14 +802,88 @@ const Q=[
  ['Moving cupboards into height order. Each swap is very hard work. Which sort makes the fewest swaps?',['Bubble sort','Selection sort','Insertion sort'],1,'Selection sort makes at most one swap per position (n − 1 in total). Bubble and insertion can make up to n × n ÷ 2 swaps.'],
  ['A bookshelf is in order except two neighbouring books are swapped. Which sort finishes quickest?',['Insertion sort','Selection sort','They all take the same time'],0,'Insertion sort only slides that one book back a single place, finishing in about n steps. Selection sort still compares every pair.'],
  ['A job needs 1 billion simple steps. A computer does about 1 billion simple steps per second. Roughly how long will it take?',['About 1 second','About 1 minute','About 1 hour','About 1 day'],0,'1 billion steps ÷ 1 billion steps per second = about 1 second. But n × n with n = 1 million is 1,000 billion steps, which takes over 16 minutes!']];
-let qi=0,score=0,answered=false;const order=shuffle(Q.map((_,i)=>i));
-function p4Draw(){const [q,opts]=Q[order[qi]];answered=false;$('#p4-n').textContent=`· question ${qi+1} of ${Q.length}`;$('#p4-q').textContent=q;
- $('#p4-opts').innerHTML=opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');$('#p4-fb').textContent='';$('#p4-next').disabled=true;$('#p4-score').textContent=`Score: ${score}`}
-$('#p4-opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered)return;answered=true;const [,,a,why]=Q[order[qi]],i=+b.dataset.i;
- $$('#p4-opts button').forEach((x,j)=>{if(j===a)x.classList.add('ok');else if(j===i)x.classList.add('no')});
- if(i===a)score++;$('#p4-fb').textContent=(i===a?'Correct! ':'Not quite. ')+why;$('#p4-score').textContent=`Score: ${score}`;$('#p4-next').disabled=false;$('#p4-next').textContent=qi===Q.length-1?'See my score':'Next question'});
-$('#p4-next').onclick=()=>{if(qi<Q.length-1){qi++;p4Draw()}else{$('#p4-q').textContent=`You scored ${score} out of ${Q.length}. ${score>=8?'Excellent, you think like a computer scientist!':score>=5?'Good work! Revisit sections 4 and 6 to sharpen up.':'Keep going: try the races again, then retake the quiz.'}`;$('#p4-opts').innerHTML='';$('#p4-fb').textContent='';$('#p4-n').textContent='';$('#p4-next').textContent='Start again';qi=-1;score=0;shuffle(order);$('#p4-next').onclick=()=>{qi=0;$('#p4-next').onclick=nextFn;p4Draw()}}};
-const nextFn=$('#p4-next').onclick;p4Draw();
+engine('pz-quiz',fixed(Q),10);
+
+/* ---------- Generated question puzzles ---------- */
+engine('pz-count',()=>{const t=rand(0,4),n=pick([5,6,8,10,12,15,20,25,30]);
+ if(t===0)return{q:`A librarian stamps each of ${n} books once. How many stamps?`,a:n,w:`One loop over ${n} books is ${n} steps.`};
+ if(t===1)return{q:`A hall has ${n} rows with ${n} seats in each row. A guard checks every seat once. How many checks?`,a:n*n,w:`A loop inside a loop: ${n} rows × ${n} seats = ${n*n} steps.`};
+ if(t===2)return{q:`${n} friends each high-five every other friend exactly once. How many high-fives?`,a:n*(n-1)/2,w:`Each friend meets ${n-1} others, and every high-five involves two people: ${n} × ${n-1} ÷ 2 = ${n*(n-1)/2}.`};
+ if(t===3){const k=rand(3,10),m=2**k;return{q:`You keep cutting a pile of ${m} cards in half, keeping one half, until one card is left. How many cuts?`,a:k,w:`${m} → ${m/2} → … → 1 takes ${k} cuts, because doubling 1 ${k} times gives ${m}.`}}
+ return{q:`A teacher checks ${n} notebooks for homework, then goes through the same ${n} notebooks again to check signatures. How many checks in total?`,a:2*n,w:`Two loops, one after the other, add up: ${n} + ${n} = ${2*n}. That is still O(n): it grows in step with n.`}},6,true);
+
+engine('pz-bw',()=>{const n=pick([10,16,20,50,100,128,500,1000,5000,100000,1000000]),a=Math.floor(Math.log2(n))+1;
+ return{q:`A sorted list has ${fmt(n)} items. What is the most checks binary search could ever need?`,a,w:`Halving ${fmt(n)} again and again gets down to 1 item after ${a-1} cuts, plus 1 check of that last item: ${a} checks.`}},6,true);
+
+engine('pz-bp',()=>{let a;do a=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,5);while(a.every((v,i)=>!i||a[i-1]<v));
+ const pass=x=>{x=x.slice();for(let j=0;j<x.length-1;j++)if(x[j]>x[j+1])[x[j],x[j+1]]=[x[j+1],x[j]];return x};
+ const r=pass(a),S=x=>x.join(', '),seen=new Set([S(r)]),wr=[];
+ const one=(()=>{const x=a.slice(),i=x.findIndex((v,k)=>k<x.length-1&&v>x[k+1]);[x[i],x[i+1]]=[x[i+1],x[i]];return x})();
+ const selx=(()=>{const x=a.slice(),m=x.indexOf(Math.min(...x));[x[0],x[m]]=[x[m],x[0]];return x})();
+ for(const c of [[...a].sort((p,q)=>p-q),one,selx,pass(r),a.slice().reverse()]){const t=S(c);if(!seen.has(t)&&wr.length<3){seen.add(t);wr.push(t)}}
+ return mk(`Bubble sort makes ONE pass from left to right over ${S(a)}, swapping neighbours that are in the wrong order. What is the list after that pass?`,S(r),wr,`Walking along and swapping, the biggest number (${Math.max(...a)}) bubbles all the way to the end: ${S(r)}.`)},6);
+
+engine('pz-det',()=>{const arr=Array.from({length:31},(_,i)=>i+1),t=rand(8,29),kind=rand(0,2),tr=[];for(const e of [linear,binary,jump][kind](arr,t))if('k' in e)tr.push(e.k+1);
+ const show=tr.length>9?tr.slice(0,9).join(', ')+', …':tr.join(', ');
+ return keep(`31 boxes are in order. An algorithm looking for box ${t} checked these boxes, in this order: ${show}. Which algorithm was it?`,['Linear search','Binary search','Jump search'],kind,
+  ['It checked every box in turn from the start: that is linear search.','It started in the middle (box 16) and halved the range each time: that is binary search.','It hopped ahead 5 boxes at a time, then walked back through one block: that is jump search.'][kind])},6);
+
+const BO=['O(1)','O(log n)','O(√n)','O(n)','O(n²)'];
+engine('pz-rec',fixed([
+ ['Read the name of the first student on the register.',BO,0,'One step, however long the register is.'],
+ ['Find the tallest student by measuring everyone once.',BO,3,'You look at each of the n students once.'],
+ ['Check whether any two students share a birthday by comparing every pair.',BO,4,'Every student is compared with every other: about n × n ÷ 2 comparisons.'],
+ ['Find a word in a dictionary by always opening the middle of what is left.',BO,1,'Each look throws away half. Halving is log n.'],
+ ['Add up the marks of every student in the school.',BO,3,'One addition per student.'],
+ ['Fill in an n-by-n multiplication table.',BO,4,'n rows × n columns = n² boxes to fill.'],
+ ['Look up item number 57 in a numbered price list.',BO,0,'You go straight to item 57: one step, no matter how long the list is.'],
+ ['In a sorted list, hop ahead √n items at a time, then walk back through one block.',BO,2,'About √n hops plus up to √n steps back.'],
+ ['Guess a number from 1 to n, always guessing the middle and being told higher or lower.',BO,1,'Every guess halves the possibilities.'],
+ ['Sort a list by repeatedly finding the smallest number left (selection sort).',BO,4,'For each position it scans the rest of the list: n × n.']]),8);
+
+const KD=[['O(1)',n=>1],['O(log n)',n=>Math.floor(Math.log2(n))+1],['O(n)',n=>n],['O(n²)',n=>n*n]];
+engine('pz-dbl',()=>{const k=rand(0,3),n=pick([8,16,32,64,100,500,1000]),f=KD[k][1];
+ return keep(`When a list grows from ${fmt(n)} to ${fmt(2*n)} items, an algorithm's steps go from ${fmt(f(n))} to ${fmt(f(2*n))}. Which Big-O is it?`,KD.map(x=>x[0]),k,
+  ['The steps did not change at all: constant, O(1).','Doubling n added just one step: halving, O(log n).','Doubling n doubled the steps: linear, O(n).','Doubling n made 4 times the steps: O(n²).'][k])},6);
+
+const KF=[{n:'n × n',f:n=>n*n},{n:'n',f:n=>n},{n:'log₂ n',f:n=>Math.ceil(Math.log2(n))},{n:'n × log₂ n',f:n=>n*Math.ceil(Math.log2(n))}];
+engine('pz-rob',()=>{let A,B,na,nb,sa,sb;const N=[10,50,100,1000,5000,100000];do{A=pick(KF);B=pick(KF);na=pick(N);nb=pick(N);sa=A.f(na);sb=B.f(nb)}while(A===B&&na===nb);
+ return keep(`Robot A uses an algorithm that takes ${A.n} steps, on ${fmt(na)} items. Robot B uses one that takes ${B.n} steps, on ${fmt(nb)} items. Which robot does fewer steps?`,['Robot A','Robot B','They do the same'],sa<sb?0:sb<sa?1:2,
+  `Robot A: ${A.n} with n = ${fmt(na)} is ${big(sa)} steps. Robot B: ${B.n} with n = ${fmt(nb)} is ${big(sb)} steps.`)},6);
+
+engine('pz-time',()=>{const K=pick([KF[0],KF[1],KF[3]]),n=pick([1000,30000,100000,1000000,3000000,10000000,1000000000,10000000000]),st=K.f(n),sec=st/1e9;
+ return keep(`An algorithm takes ${K.n} steps and runs on n = ${fmt(n)} items. The computer does about 1 billion steps per second. How long will it take?`,['Less than a second','1 second to 1 hour','1 hour to about 4 months','More than 4 months'],sec<1?0:sec<3600?1:sec<1e7?2:3,
+  `${K.n} with n = ${fmt(n)} is ${big(st)} steps. Divided by 1 billion per second, that is about ${dur(sec)}.`)},6);
+
+const FA=[{l:'sorts the list in place, using 1 spare box',f:n=>1},{l:'makes a sorted copy, using n extra boxes',f:n=>n},{l:'stores a result for every pair, using n × n boxes',f:n=>n*n}];
+engine('pz-fit',()=>{const A=pick(FA),n=pick([1000,10000,100000,1000000,100000000,10000000000]),bx=A.f(n),by=bx*8;
+ return keep(`Each number takes 8 bytes and a phone has 8 GB of memory. An app ${A.l}, for ${fmt(n)} numbers. Will the extra memory fit?`,['Yes, it fits','No, it is too big'],by<=PHONE?0:1,
+  `${big(bx)} box${bx===1?'':'es'} × 8 bytes = ${bytes(by)}. The phone has 8 GB.`)},6);
+
+const YN=['Yes','No'];
+engine('pz-bin',fixed([
+ ['Finding a name in a phone contact list sorted A to Z.',YN,0,'The names are in order by the thing you are searching for, so you can halve each time.'],
+ ['Finding the queen of hearts in a shuffled deck of cards.',YN,1,'A shuffled deck has no order, so throwing away half could throw away the card you want.'],
+ ['Finding roll number 37 on a register listed from 1 to 60.',YN,0,'The roll numbers are in order.'],
+ ['Finding a sock in a laundry pile.',YN,1,'A pile has no order at all. Linear search is the only safe choice.'],
+ ['Finding a word in a printed dictionary.',YN,0,'Dictionaries are in alphabetical order. That is why you can open the middle and decide which half to keep.'],
+ ['Finding a person by name in a queue that is in order of arrival.',YN,1,'The queue is in order, but by arrival time, not by name. It must be sorted by the thing you are searching for.'],
+ ['Finding a mark of 72 in a list of marks sorted from highest to lowest.',YN,0,'Sorted backwards still counts: you just flip which half you throw away.'],
+ ['Finding the photo from 5 March in a gallery sorted by date.',YN,0,'The photos are in date order, and you are searching by date.']]),8);
+
+const ALG=['Linear search','Binary search','Jump search','Bubble sort','Selection sort','Insertion sort'];
+const PA=[
+ ['Find one friend’s number in a sorted contact list of 2,000 names.','Binary search','The list is sorted and large, so halving finds it in about 11 checks.'],
+ ['Find a red sock in an unsorted pile of 30 socks, just once.','Linear search','The pile is not sorted and you only search once, so just look at each sock.'],
+ ['Put 8 heavy cupboards in order of height, where every move is hard work.','Selection sort','Selection sort makes the fewest swaps: at most one per position.'],
+ ['A list of 1,000 marks is already in order, except a few new marks added at the end.','Insertion sort','Almost-sorted lists are where insertion sort shines: most cards barely move.'],
+ ['Find a scene in a long video sorted by time, where skipping forward is fast but rewinding is slow.','Jump search','Jump search only hops forward, then walks back through one small block.'],
+ ['Show a class of 9-year-olds the simplest possible sorting rule.','Bubble sort','“Swap neighbours that are in the wrong order” is the easiest rule to explain.'],
+ ['A dictionary app looks up words thousands of times a day in its sorted word list.','Binary search','Sorted list, many searches: about 17 checks even for 100,000 words.'],
+ ['Check whether a particular card is in a shuffled deck.','Linear search','A shuffled deck has no order, so check card by card.']];
+let paOrd=[];
+engine('pz-pick',i=>{if(i===0)paOrd=shuffle(PA.map((_,k)=>k));const[q,r,w]=PA[paOrd[i]];return mk(q,r,shuffle(ALG.filter(x=>x!==r)).slice(0,3),w)},8);
+
 /* ---------- Tabs ---------- */
 const tabs=$$('.tab'),ids=tabs.map(t=>t.id),names=$$('#tabbar a').map(a=>a.textContent);
 tabs.forEach((t,i)=>{const p=document.createElement('div');p.className='pager';
