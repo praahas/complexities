@@ -307,6 +307,8 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 .pzl{display:none;max-width:860px}.pzl.on{display:block}.mq{font-weight:800;font-size:18px;min-height:2.6em}
 .cards button.ok{background:var(--blue);border-color:var(--blue);color:#fff}
 .cards .gap{width:30px;min-height:68px;padding:0;font-size:20px;border-style:dashed;border-color:var(--soft)}
+.cards .cd.sel{background:var(--yel);color:#161a2e;transform:translateY(-6px)}.cards .cd.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.viz svg{width:100%;max-width:420px;height:auto;display:block;margin:6px 0}
 .cards .cd{width:52px;min-height:68px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:10px;font-family:Fredoka,sans-serif;font-size:28px}
 .opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;padding:10px 14px;font-weight:700}
 .opts button.ok{background:var(--blue);border-color:var(--blue);color:#fff}.opts button.no{background:var(--red);border-color:var(--red);color:#fff}
@@ -314,7 +316,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 <section id="puzzles" class="tab">
  <div class="wrap">
   <h2>7. Puzzles</h2>
-  <p class="lede">19 puzzles, each one an algorithm or a complexity idea in disguise. Pick any tile. Most puzzles make up new questions every time you play.</p>
+  <p class="lede">30 puzzles, each one an algorithm or a complexity idea in disguise. Pick any tile. Most puzzles make up new questions every time you play.</p>
   <div class="pmenu" id="pmenu"></div>
   <div id="pzs">
    <div class="box pzl" id="pz-guess" data-t="Guess my number" data-k="Binary search">
@@ -427,6 +429,66 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
    <div class="box pzl" id="pz-quiz" data-t="Quick-fire quiz" data-k="Everything">
     <h3>Quick-fire quiz <span>· Everything</span></h3>
     <p>Ten mixed questions on everything in this lesson.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-bub" data-t="Be bubble sort" data-k="Bubble sort">
+    <h3>Be bubble sort <span>· Bubble sort</span></h3>
+    <p>Bubble sort compares two neighbours at a time. For the two raised cards, decide: <b>swap</b> them, or <b>leave</b> them? Finish every pass until the list is sorted.</p>
+    <div class="cards" id="bb-cards"></div>
+    <div class="row"><button class="go" id="bb-swap">Swap</button><button id="bb-leave">Leave</button><span style="margin-left:8px">Pass: <b id="bb-pass"></b> · Mistakes: <b id="bb-m">0</b></span><button id="bb-new" style="margin-left:auto">New cards</button></div>
+    <div class="fb" id="bb-fb" aria-live="polite"></div>
+   </div>
+   <div class="box pzl" id="pz-race" data-t="Race predictor" data-k="Sorting race">
+    <h3>Race predictor <span>· Sorting race</span></h3>
+    <p>Look at the starting list and predict which sort will finish first, counting every look and every swap as one step.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-cmp" data-t="Count the comparisons" data-k="Sorting">
+    <h3>Count the comparisons <span>· Sorting</span></h3>
+    <p>Work out how many looks or swaps a sort makes, without running it.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-trace" data-t="Trace binary search" data-k="Binary search">
+    <h3>Trace binary search <span>· Binary search</span></h3>
+    <p>Follow binary search in your head: check the middle, throw away half, repeat. Count every check.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-steps" data-t="Order the recipe" data-k="Algorithms">
+    <h3>Order the recipe <span>· Algorithms</span></h3>
+    <p>The steps of an algorithm are jumbled up. Tap them in the right order, from first to last.</p>
+    <p style="font-weight:800;font-size:18px" id="st-name"></p>
+    <div class="tiles" id="st-tiles" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+    <div class="row"><button id="st-again">Try this one again</button><button class="go" id="st-next">Next recipe</button><span id="st-score" style="font-weight:800"></span></div>
+    <div class="fb" id="st-fb" aria-live="polite"></div>
+   </div>
+   <div class="box pzl" id="pz-space" data-t="Space detective" data-k="Space complexity">
+    <h3>Space detective <span>· Space complexity</span></h3>
+    <p>How much extra memory does each job need as the list grows?</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-watch" data-t="Stopwatch" data-k="Real time">
+    <h3>Stopwatch <span>· Real time</span></h3>
+    <p>If you know how long an algorithm takes for 1,000 items, you can predict how long it takes for more.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-curve" data-t="Name that curve" data-k="Growth">
+    <h3>Name that curve <span>· Growth</span></h3>
+    <p>Each chart shows how an algorithm’s steps grow as n grows from 1 to 20. Only the shape matters. Which Big-O is it?</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-odd" data-t="Odd one out" data-k="Comparing algorithms">
+    <h3>Odd one out <span>· Comparing algorithms</span></h3>
+    <p>Three of these belong together. Which one does not?</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-trade" data-t="Memory or time?" data-k="Choosing">
+    <h3>Memory or time? <span>· Choosing</span></h3>
+    <p>Sometimes you spend extra memory to save time. Sometimes memory is too precious and you accept a slower way. Which is the right trade here?</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-20q" data-t="Twenty questions" data-k="Halving">
+    <h3>Twenty questions <span>· Halving</span></h3>
+    <p>Each yes-or-no question can cut the possibilities in half. How many questions do you need to be sure of finding the secret?</p>
     <div class="play"></div>
    </div>
   </div>
@@ -697,16 +759,16 @@ const mk=(q,right,wrong,w)=>{const o=shuffle([right,...wrong]);return{q,o,a:o.in
 const keep=(q,o,a,w)=>({q,o,a,w});
 const fixed=list=>{let ord=[];return i=>{if(i===0)ord=shuffle(list.map((_,k)=>k));const[q,o,a,w]=list[ord[i]];return{q,o,a,w}}};
 function engine(id,gen,rounds,numeric){const box=$('#'+id),w=box.querySelector('.play');
- w.innerHTML=`<p class="mq"></p>${numeric?'<div class="row"><input type="number" class="ni" aria-label="Your answer" style="width:170px"><button class="go ck">Check</button></div>':'<div class="opts"></div>'}<div class="fb" aria-live="polite"></div><div class="row"><button class="nx">Next question</button><span class="sc" style="font-weight:800"></span></div>`;
- const q=w.querySelector('.mq'),o=w.querySelector('.opts'),fb=w.querySelector('.fb'),nx=w.querySelector('.nx'),sc=w.querySelector('.sc'),ni=w.querySelector('.ni');
+ w.innerHTML=`<p class="mq"></p><div class="viz"></div>${numeric?'<div class="row"><input type="number" class="ni" aria-label="Your answer" style="width:170px"><button class="go ck">Check</button></div>':'<div class="opts"></div>'}<div class="fb" aria-live="polite"></div><div class="row"><button class="nx">Next question</button><span class="sc" style="font-weight:800"></span></div>`;
+ const q=w.querySelector('.mq'),viz=w.querySelector('.viz'),o=w.querySelector('.opts'),fb=w.querySelector('.fb'),nx=w.querySelector('.nx'),sc=w.querySelector('.sc'),ni=w.querySelector('.ni');
  let i=0,score=0,cur,done=false;
- function draw(){cur=gen(i);done=false;q.textContent=`${i+1} of ${rounds}. ${cur.q}`;if(o)o.innerHTML=cur.o.map((t,j)=>`<button data-i="${j}">${t}</button>`).join('');else{ni.value='';ni.disabled=false}
+ function draw(){cur=gen(i);done=false;q.textContent=`${i+1} of ${rounds}. ${cur.q}`;viz.innerHTML=cur.h||'';if(o)o.innerHTML=cur.o.map((t,j)=>`<button data-i="${j}">${t}</button>`).join('');else{ni.value='';ni.disabled=false}
   fb.textContent='';nx.disabled=true;nx.textContent=i===rounds-1?'See my score':'Next question';sc.textContent=`Score: ${score}`}
  function mark(ok){done=true;if(ok)score++;fb.textContent=(ok?'Correct! ':`Not quite. ${numeric?`The answer is ${fmt(cur.a)}. `:''}`)+cur.w;sc.textContent=`Score: ${score}`;nx.disabled=false}
  if(o){o.onclick=e=>{const b=e.target.closest('button');if(!b||done)return;const j=+b.dataset.i;[...o.children].forEach((x,k)=>{if(k===cur.a)x.classList.add('ok');else if(k===j)x.classList.add('no')});mark(j===cur.a)}}
  else{const check=()=>{if(done)return;const v=parseFloat(ni.value);if(isNaN(v)){fb.textContent='Type a number first.';return}ni.disabled=true;mark(v===cur.a)};w.querySelector('.ck').onclick=check;ni.addEventListener('keydown',e=>{if(e.key==='Enter')check()})}
  nx.onclick=()=>{if(i<0){i=0;score=0;draw()}else if(i<rounds-1){i++;draw()}
-  else{q.textContent=`You scored ${score} out of ${rounds}. ${score===rounds?'Perfect!':score>=rounds*.7?'Great work!':'Have another go. You get new questions each time.'}`;if(o)o.innerHTML='';else ni.disabled=true;fb.textContent='';nx.textContent='Play again';if(score>=rounds*.7)solved(id);i=-1}};
+  else{viz.innerHTML='';q.textContent=`You scored ${score} out of ${rounds}. ${score===rounds?'Perfect!':score>=rounds*.7?'Great work!':'Have another go. You get new questions each time.'}`;if(o)o.innerHTML='';else ni.disabled=true;fb.textContent='';nx.textContent='Play again';if(score>=rounds*.7)solved(id);i=-1}};
  draw()}
 
 /* ---------- Guess my number ---------- */
@@ -883,6 +945,112 @@ const PA=[
  ['Check whether a particular card is in a shuffled deck.','Linear search','A shuffled deck has no order, so check card by card.']];
 let paOrd=[];
 engine('pz-pick',i=>{if(i===0)paOrd=shuffle(PA.map((_,k)=>k));const[q,r,w]=PA[paOrd[i]];return mk(q,r,shuffle(ALG.filter(x=>x!==r)).slice(0,3),w)},8);
+
+
+/* ---------- Puzzles 20–30 ---------- */
+const fixedMk=list=>{let ord=[];return i=>{if(i===0)ord=shuffle(list.map((_,k)=>k));const[q,r,wr,w]=list[ord[i]];return mk(q,r,wr,w)}};
+/* 20. Be bubble sort */
+const bb={};
+function bbNew(){do bb.a=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,6);while(inv(bb.a)<5);Object.assign(bb,{p:0,j:0,sw:false,m:0,done:false});$('#bb-m').textContent=0;$('#bb-fb').textContent='Compare the two raised cards. Swap them or leave them?';bbDraw()}
+function bbDraw(){const n=bb.a.length;$('#bb-cards').innerHTML=bb.a.map((v,i)=>`<span class="cd ${bb.done||i>=n-bb.p?'ok':i===bb.j||i===bb.j+1?'sel':''}">${v}</span>`).join('');
+ $('#bb-pass').textContent=bb.done?'finished':bb.p+1;$('#bb-swap').disabled=$('#bb-leave').disabled=bb.done}
+function bbAct(swap){if(bb.done)return;const a=bb.a,j=bb.j,x=a[j],y=a[j+1],need=x>y,n=a.length;
+ if(swap!==need){bb.m++;$('#bb-m').textContent=bb.m;$('#bb-fb').textContent=need?`${x} is bigger than ${y} and it is on the left, so they must swap.`:`${x} is already smaller than ${y}, so leave them.`;return}
+ if(swap){[a[j],a[j+1]]=[y,x];bb.sw=true}
+ let msg=swap?`Swapped: ${x} moves right, ${y} moves left.`:`Right: ${x} and ${y} stay where they are.`;bb.j++;
+ if(bb.j>=n-1-bb.p){bb.p++;
+  if(!bb.sw||bb.p>=n-1){bb.done=true;msg=`Sorted! ${bb.sw?'':'That pass made no swaps, so bubble sort stops early. '}You made ${bb.m} mistake${bb.m===1?'':'s'}.`;if(!bb.m)solved('pz-bub')}
+  else{msg+=` End of pass ${bb.p}: ${a[n-bb.p]} has bubbled into its final place. The next pass starts from the left again.`;bb.j=0;bb.sw=false}}
+ $('#bb-fb').textContent=msg;bbDraw()}
+$('#bb-swap').onclick=()=>bbAct(true);$('#bb-leave').onclick=()=>bbAct(false);$('#bb-new').onclick=bbNew;bbNew();
+
+/* 21. Race predictor */
+const stepsOf=(g,a)=>{let k=0;for(const e of g(a.slice()))if(e.c||e.s)k++;return k};
+engine('pz-race',()=>{const kind=rand(0,3),v=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,6).sort((p,q)=>p-q);let a=v.slice(),lab;
+ if(kind===0)lab='already sorted';else if(kind===1){a.reverse();lab='backwards'}else if(kind===2){const i=rand(0,4);[a[i],a[i+1]]=[a[i+1],a[i]];lab='almost sorted'}else{do shuffle(a);while(inv(a)<4||inv(a)>11);lab='shuffled'}
+ const st=[bubble,selection,insertion].map(g=>stepsOf(g,a)),mn=Math.min(...st),win=st.filter(x=>x===mn).length>1?3:st.indexOf(mn);
+ return keep(`The list is ${a.join(', ')} (${lab}). Which sort finishes in the fewest steps?`,['Bubble sort','Selection sort','Insertion sort','A tie for first place'],win,
+  `Steps (looks + swaps): bubble ${st[0]}, selection ${st[1]}, insertion ${st[2]}. `+(kind===0?'On a sorted list, bubble and insertion sort notice quickly; selection sort still does all its looking.':kind===1?'Backwards is the worst case for bubble and insertion sort, but selection sort makes very few swaps.':kind===2?'Almost sorted lists suit insertion sort and bubble sort.':'Run it in the Sorting race tab to watch it happen.'))},6);
+
+/* 22. Count the comparisons */
+engine('pz-cmp',()=>{const t=rand(0,4),n=pick([4,5,6,8,10,12,20]);
+ if(t===0)return{q:`Selection sort sorts ${n} cards. How many looks (comparisons) does it make in total?`,a:n*(n-1)/2,w:`It looks at ${n-1}, then ${n-2}, … then 1 card: ${n*(n-1)/2} looks in total, whatever the order.`};
+ if(t===1)return{q:`Bubble sort gets ${n} cards that are ALREADY in order. How many looks does it make before it stops?`,a:n-1,w:`One pass compares ${n-1} neighbour pairs, makes no swaps, and stops early.`};
+ if(t===2)return{q:`Bubble sort gets ${n} cards in backwards order. How many swaps does it make?`,a:n*(n-1)/2,w:`Every pair is in the wrong order, and each swap fixes exactly one pair: ${n} × ${n-1} ÷ 2 = ${n*(n-1)/2}.`};
+ if(t===3)return{q:`In its first pass over ${n} cards, how many neighbour pairs does bubble sort compare?`,a:n-1,w:`${n} cards have ${n-1} neighbouring pairs.`};
+ return{q:`Selection sort sorts ${n} cards. What is the largest number of swaps it can make?`,a:n-1,w:`At most one swap per position, and the last card is already in place: ${n-1} swaps.`}},6,true);
+
+/* 23. Trace binary search */
+engine('pz-trace',()=>{let v=rand(1,5);const a=Array.from({length:15},()=>v+=rand(2,6));let t,miss=Math.random()<.3;
+ if(miss){const i=rand(0,13);t=a[i]+1}else t=pick(a);const ch=[];for(const e of binary(a,t))if('k' in e)ch.push(a[e.k]);
+ return{q:`Sorted list: ${a.join(', ')}. How many checks does binary search make ${miss?`to discover that ${t} is NOT in the list`:`to find ${t}`}?`,a:ch.length,w:`It checks ${ch.join(', then ')}${miss?`, and then nothing is left`:''}: ${ch.length} check${ch.length>1?'s':''}.`}},6,true);
+
+/* 24. Order the recipe */
+const RC=[['Binary search',['Look at the middle item of the part that is left','If it is your number, stop: found it','Otherwise throw away the half that cannot contain your number','Repeat with the half that is left']],
+ ['Linear search',['Start at the first item','Check whether it is your number; if so, stop','Move on to the next item','Repeat until found, or until you run out of items']],
+ ['Bubble sort',['Start at the left end of the list','Compare two neighbours and swap them if the left one is bigger','Move one place to the right','At the end of the list, start a new pass from the left','Stop when a whole pass makes no swaps']],
+ ['Selection sort',['Look through the whole unsorted part','Find the smallest item in it','Swap it to the front of the unsorted part','Treat that item as sorted','Repeat until nothing is left unsorted']],
+ ['Insertion sort',['Start with one card in your hand','Pick up the next card','Slide it left past every bigger card','Place it where it fits','Repeat until there are no cards left']],
+ ['Jump search',['Choose a jump size of about √n','Jump ahead by that many items','Keep jumping while the item is smaller than your number','Step back to the start of the last block','Walk through that block one item at a time']]];
+const stp={r:0,ord:[],got:0,deck:[]};
+function stDraw(){const[nm,st]=RC[stp.r];stp.ord=[];$('#st-name').textContent=`Recipe: ${nm}`;$('#st-fb').textContent='';
+ const idx=shuffle(st.map((_,k)=>k));$('#st-tiles').innerHTML=idx.map(k=>`<button data-k="${k}">${st[k]}</button>`).join('');$('#st-score').textContent=`Recipes correct: ${stp.got}`}
+function stNext(){if(!stp.deck.length)stp.deck=shuffle(RC.map((_,k)=>k));stp.r=stp.deck.pop();stDraw()}
+$('#st-tiles').addEventListener('click',e=>{const b=e.target.closest('button'),st=RC[stp.r][1];if(!b||b.dataset.o||stp.ord.length===st.length)return;stp.ord.push(+b.dataset.k);b.dataset.o=stp.ord.length;
+ if(stp.ord.length===st.length){let right=0;$$('#st-tiles button').forEach(t=>{const ok=+t.dataset.o-1===+t.dataset.k;if(ok)right++;t.classList.add(ok?'ok':'no')});
+  if(right===st.length){stp.got++;if(stp.got>=3)solved('pz-steps');$('#st-fb').textContent='Perfect order! Press Next recipe.'}else $('#st-fb').textContent=`${right} of ${st.length} in the right place. The right order is: `+st.map((x,k)=>`${k+1}. ${x}`).join(' · ');
+  $('#st-score').textContent=`Recipes correct: ${stp.got}`}});
+$('#st-again').onclick=stDraw;$('#st-next').onclick=stNext;stNext();
+
+/* 25. Space detective */
+const SP=['O(1): a few boxes, always','O(n): one box per item','O(n²): a box for every pair'];
+engine('pz-space',fixed([
+ ['Sorting a list by swapping items inside it.',SP,0,'Swapping needs only one spare box, however long the list.'],
+ ['Keeping a running total while adding up everyone’s marks.',SP,0,'One box for the total, whatever the class size.'],
+ ['Remembering the tallest student seen so far while measuring everyone.',SP,0,'Just one box: the current tallest.'],
+ ['Binary search on a sorted list.',SP,0,'Three boxes: left end, right end and middle.'],
+ ['Making a reversed copy of a list.',SP,1,'The copy has one box for every item.'],
+ ['A tick sheet with one box for every roll number in the class.',SP,1,'One box per student.'],
+ ['A table storing the distance between every pair of n cities.',SP,2,'n cities × n cities = n² boxes.'],
+ ['A chart recording who beat whom, for every pair of n players in a tournament.',SP,2,'Every pair of players needs a box: about n × n.']]),8);
+
+/* 26. Stopwatch */
+const SW=[['constant, O(1)',(t,f)=>t],['linear, O(n)',(t,f)=>t*f],['n × n, O(n²)',(t,f)=>t*f*f]];
+engine('pz-watch',()=>{const k=pick([1,2,2,1,0]),t=pick([1,2,3,5]),f=pick([2,3,10]),opt=[t,t*f,t*f*f,t*f*f*f],sec=x=>`${fmt(x)} second${x===1?'':'s'}`;
+ return keep(`An algorithm with ${SW[k][0]} time takes ${sec(t)} for 1,000 items. About how long will it take for ${fmt(1000*f)} items?`,opt.map(sec),k,
+  [`Constant time does not depend on n, so it still takes ${sec(t)}.`,`Linear: ${f} times the items means ${f} times the time: ${t} × ${f} = ${sec(t*f)}.`,`n × n: ${f} times the items means ${f} × ${f} = ${f*f} times the time: ${sec(t*f*f)}${t*f*f>=60?` (about ${dur(t*f*f)})`:''}.`][k])},6);
+
+/* 27. Name that curve */
+const CV=[['O(1)',n=>1,'A flat line: the steps never change.'],['O(log n)',n=>Math.log2(n),'It rises fast at first, then flattens out: halving.'],['O(n)',n=>n,'A straight line: the steps grow in step with n.'],['O(n²)',n=>n*n,'It bends upwards more and more steeply: n × n.']];
+function curveSVG(f){const W=320,H=170,L=30,B=24,T=10,R=10,mx=Math.max(...Array.from({length:20},(_,i)=>f(i+1))),mn=Math.min(...Array.from({length:20},(_,i)=>f(i+1))),span=mx-mn||1;
+ let d='';for(let n=1;n<=20;n+=.25){const y=mx===mn?(H-B+T)/2:H-B-(f(n)-mn)/span*(H-B-T);d+=(d?'L':'M')+(L+(n-1)/19*(W-L-R)).toFixed(1)+','+y.toFixed(1)}
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mystery growth curve"><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="currentColor" opacity=".4"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="currentColor" opacity=".4"/><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="13" fill="currentColor" opacity=".7">n →</text><text x="${L+6}" y="${T+10}" font-size="13" fill="currentColor" opacity=".7">steps</text><path d="${d}" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/></svg>`}
+engine('pz-curve',()=>{const k=rand(0,3);return{...keep('Which Big-O makes this shape?',CV.map(c=>c[0]),k,CV[k][2]),h:curveSVG(CV[k][1])}},6);
+
+/* 28. Odd one out */
+engine('pz-odd',fixedMk([
+ ['Which is the odd one out?','Binary search',['Bubble sort','Selection sort','Insertion sort'],'The other three sort a list; binary search finds something in it.'],
+ ['Which is the odd one out?','Bubble sort',['Linear search','Binary search','Jump search'],'The other three are searches; bubble sort is a sort.'],
+ ['Which one does NOT need the list to be sorted?','Linear search',['Binary search','Jump search','Guessing a number by halving'],'Linear search works on any list. The others rely on the order to throw items away.'],
+ ['Which is the odd one out?','A halving loop',['O(n²)','A loop inside a loop','Comparing every pair'],'The other three all mean about n × n steps. A halving loop is only log n.'],
+ ['Which is the odd one out?','Checking every item',['O(log n)','Binary search','Halving'],'The other three are the same idea. Checking every item is O(n).'],
+ ['Which one needs the most extra memory?','Making a sorted copy',['Bubble sort','Selection sort','Insertion sort'],'The three sorts swap in place with one spare box. A sorted copy needs n extra boxes.'],
+ ['Which is the odd one out?','A table for every pair',['O(1) memory','One spare box','Remembering the biggest so far'],'The others use a fixed, tiny amount of memory. A table for every pair needs n² boxes.'],
+ ['Which one still takes about n × n steps on an already-sorted list?','Selection sort',['Bubble sort','Insertion sort'],'Bubble and insertion sort finish in about n steps on a sorted list. Selection sort never stops looking early.']]),8);
+
+/* 29. Memory or time? */
+const TR=['Spend memory to save time','Save memory and accept more time'];
+engine('pz-trade',fixed([
+ ['A shop is asked “is item X in stock?” thousands of times a day, and its computer has plenty of memory.',TR,0,'Keep a tick sheet of every item: each answer becomes one look.'],
+ ['A tiny smartwatch with very little memory has to sort 20 numbers once.',TR,1,'Sort in place with one spare box. 20 numbers is quick anyway.'],
+ ['A class monitor answers “is roll number 12 present?” all day long.',TR,0,'A tick sheet with one box per student gives an instant answer every time.'],
+ ['A space probe with a small, fixed memory searches its log once a week.',TR,1,'Memory is precious and the search is rare, so a slow linear search is fine.'],
+ ['A game must instantly answer “has this player visited this room?” millions of times.',TR,0,'One box per room makes every answer a single look.'],
+ ['You must sort a huge list that is almost as big as the computer’s memory.',TR,1,'A copy would not fit. Sort in place, even if it takes longer.']]),6);
+
+/* 30. Twenty questions */
+engine('pz-20q',()=>{const c=pick([['a secret student in a class of',pick([8,16,30,40,50,64])],['a secret number from 1 to',pick([10,20,100,128,1000])],['a secret day of the year, out of',365],['a secret word from a list of',pick([500,1024,5000])]]),N=c[1],k=Math.ceil(Math.log2(N));
+ return{q:`You may only ask yes-or-no questions. What is the fewest questions that always lets you find ${c[0]} ${fmt(N)}?`,a:k,w:`Each question can halve the possibilities, so k questions can tell apart 2 × 2 × … (k times) possibilities. ${k} questions cover ${fmt(2**k)}, which is enough for ${fmt(N)}. ${k-1} questions only cover ${fmt(2**(k-1))}.`}},6,true);
 
 /* ---------- Tabs ---------- */
 const tabs=$$('.tab'),ids=tabs.map(t=>t.id),names=$$('#tabbar a').map(a=>a.textContent);
