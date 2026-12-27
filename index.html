@@ -388,6 +388,35 @@ section.alt .unitgrid div{background:var(--bg)}
     </div>
    </div>
   </div>
+  <style>
+  .cm3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}
+  .cm3 figure{margin:0;background:var(--card);border-radius:14px;padding:10px;border-top:6px solid var(--c)}
+  .cm3 canvas{width:100%;height:auto;display:block;border-radius:6px;cursor:crosshair;image-rendering:pixelated;touch-action:manipulation}
+  .cm3 h4{margin:8px 0 2px;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;color:var(--c)}.cm3 p{margin:0;font-size:15px}
+  .cmv{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.cmv>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .cbar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) minmax(0,6em);gap:10px;align-items:center;margin:8px 0;font-weight:700;font-size:15px}
+  .cbar .t{height:20px;background:var(--card);border-radius:10px;overflow:hidden}.cbar .t i{display:block;height:100%;border-radius:10px;transition:width .2s}.cbar b{text-align:right}
+  @media(max-width:520px){.cbar{grid-template-columns:minmax(0,1fr) 5.5em}.cbar .t{grid-column:1/-1;grid-row:2}}
+  </style>
+  <div class="box" style="margin-top:20px">
+   <h3>Colour, grayscale and black &amp; white</h3>
+   <p>The same picture can be stored in three ways. The fewer shades each pixel can have, the less memory the picture needs. <b>Tap any pixel</b> to see what each version stores for it.</p>
+   <div class="cm3">
+    <figure style="--c:var(--red)"><canvas id="cm-rgb" width="384" height="216" aria-label="Colour version of the picture"></canvas><h4>Colour (RGB)</h4><p>3 numbers per pixel: red, green, blue. <b>3 bytes.</b> About 1.68 crore possible colours.</p></figure>
+    <figure style="--c:var(--soft)"><canvas id="cm-gray" width="384" height="216" aria-label="Grayscale version of the picture"></canvas><h4>Grayscale</h4><p>1 number per pixel: its brightness, from 0 (black) to 255 (white). <b>1 byte.</b> 256 shades of grey.</p></figure>
+    <figure style="--c:var(--ink)"><canvas id="cm-mono" width="384" height="216" aria-label="Black and white version of the picture"></canvas><h4>Black &amp; white (monochrome)</h4><p>Just 0 (black) or 1 (white). <b>1 bit</b>, so 8 pixels share one byte. Only 2 shades.</p></figure>
+   </div>
+   <div class="cmv">
+    <div><b style="width:100%">This pixel in colour</b><span id="cm-v1" style="display:contents"></span></div>
+    <div><b style="width:100%">In grayscale</b><span id="cm-v2" style="display:contents"></span></div>
+    <div><b style="width:100%">In black &amp; white</b><span id="cm-v3" style="display:contents"></span></div>
+   </div>
+   <label style="font-weight:700;display:block;max-width:520px;margin-top:14px">Black-and-white cut-off: brightness <b id="cm-tv"></b> and above turns white<input type="range" id="cm-t" min="1" max="254" value="140"></label>
+   <h3 style="margin-top:16px">Memory for one photo</h3>
+   <div class="chips" id="cm-size"></div>
+   <div id="cm-bars" style="margin-top:8px"></div>
+   <div class="recipe" style="margin-bottom:0">Grayscale needs <b>one third</b> of the memory of colour, and black &amp; white needs just <b>one twenty-fourth</b>. All three still grow like n × n when the photo gets wider and taller, so the Big-O is the same: O(n²). Fewer bytes per pixel only changes the size of each box. That’s why newspapers once printed in black and white, and why scanned forms and fax machines still use 1 bit per pixel.</div>
+  </div>
  </div>
 </section>
 
@@ -1067,6 +1096,32 @@ function phDraw(){$('#ph-frames').innerHTML=PH.slice().reverse().map(([n,w],k)=>
  if(phI){const[pn,pw]=PH[phI-1],r=w/pw;msg+=` Compared with ${pn}, it is ${r} times as wide and ${r} times as tall, so it needs ${r*r} times the memory.`}
  $('#ph-say').textContent=msg}
 chips($('#ph-size'),b=>{phI=+b.dataset.i;phDraw()});phDraw();
+
+
+/* colour vs grayscale vs black & white */
+const CW=48,CH=27,CS=8,cmSrc=document.createElement('canvas');cmSrc.width=CW;cmSrc.height=CH;
+{const g=cmSrc.getContext('2d'),sky=g.createLinearGradient(0,0,0,18);sky.addColorStop(0,'#2b6cd8');sky.addColorStop(1,'#ffcf8a');g.fillStyle=sky;g.fillRect(0,0,CW,CH);
+ g.fillStyle='#ffd23f';g.beginPath();g.arc(37,7,4.5,0,7);g.fill();
+ g.fillStyle='#4f9d3a';g.beginPath();g.ellipse(10,27,22,9,0,0,7);g.fill();g.fillStyle='#2f7a2c';g.beginPath();g.ellipse(40,28,20,8,0,0,7);g.fill();
+ g.fillStyle='#d9481c';g.fillRect(17,14,12,8);g.fillStyle='#7a3b12';g.beginPath();g.moveTo(15,14);g.lineTo(23,8);g.lineTo(31,14);g.fill();
+ g.fillStyle='#9fd3ff';g.fillRect(19,16,3,3);g.fillStyle='#5a2d0c';g.fillRect(24,17,3,5);
+ g.fillStyle='#6b4423';g.fillRect(40,15,2,7);g.fillStyle='#1f6b2a';g.beginPath();g.arc(41,13,4,0,7);g.fill();
+ g.fillStyle='#ffffff';g.beginPath();g.ellipse(9,5,5,2,0,0,7);g.ellipse(13,4,4,2,0,0,7);g.fill()}
+const cmD=cmSrc.getContext('2d').getImageData(0,0,CW,CH).data,cmGray=i=>Math.round(.299*cmD[i]+.587*cmD[i+1]+.114*cmD[i+2]);
+let cmSel=[20,17],cmSz=1;
+function cmDraw(){const th=+$('#cm-t').value;$('#cm-tv').textContent=th;
+ [['#cm-rgb',i=>`rgb(${cmD[i]},${cmD[i+1]},${cmD[i+2]})`],['#cm-gray',i=>{const v=cmGray(i);return`rgb(${v},${v},${v})`}],['#cm-mono',i=>cmGray(i)>=th?'#fff':'#000']].forEach(([id,f])=>{
+  const c=$(id).getContext('2d');for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){c.fillStyle=f((y*CW+x)*4);c.fillRect(x*CS,y*CS,CS,CS)}
+  const[x,y]=cmSel;c.lineWidth=3;c.strokeStyle='#000';c.strokeRect(x*CS-1.5,y*CS-1.5,CS+3,CS+3);c.lineWidth=2;c.strokeStyle='#ffd23f';c.strokeRect(x*CS-3,y*CS-3,CS+6,CS+6)});
+ const i=(cmSel[1]*CW+cmSel[0])*4,v=cmGray(i),m=v>=th?1:0;
+ $('#cm-v1').innerHTML=['Red','Green','Blue'].map((l,k)=>`<span class="mbox" style="border-color:${['#e2401f','#16a37a','#2346d8'][k]}"><small>${l}</small>${cmD[i+k]}</span>`).join('')+'<span>= 3 bytes (24 bits)</span>';
+ $('#cm-v2').innerHTML=`<span class="mbox" style="border-color:var(--soft)"><small>Brightness</small>${v}</span><span>= 1 byte (8 bits)</span>`;
+ $('#cm-v3').innerHTML=`<span class="mbox" style="border-color:var(--ink)"><small>${m?'White':'Black'}</small>${m}</span><span>= 1 bit (${v} is ${m?'at or above':'below'} the cut-off ${th})</span>`;
+ const[n,w,h]=PH[cmSz],px=w*h,R=[['Colour (RGB)',px*3,'var(--red)'],['Grayscale',px,'var(--soft)'],['Black & white',px/8,'var(--ink)']];
+ $('#cm-bars').innerHTML=`<p style="margin:0 0 4px">${n} photo: ${fmt(w)} × ${fmt(h)} = ${fmt(px)} pixels.</p>`+R.map(([l,b,c])=>`<div class="cbar"><span>${l}</span><span class="t"><i style="width:${Math.max(1,b/(px*3)*100)}%;background:${c}"></i></span><b>${bytes(b)}</b></div>`).join('')}
+$$('.cm3 canvas').forEach(cv=>cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();cmSel=[Math.min(CW-1,Math.floor((e.clientX-r.left)/r.width*CW)),Math.min(CH-1,Math.floor((e.clientY-r.top)/r.height*CH))];cmDraw()}));
+$('#cm-size').innerHTML=PH.slice(1,4).map((x,i)=>`<button data-i="${i+1}" aria-pressed="${i+1===cmSz}">${x[0]}</button>`).join('');
+chips($('#cm-size'),b=>{cmSz=+b.dataset.i;cmDraw()});$('#cm-t').oninput=cmDraw;cmDraw();
 
 /* ---------- Space in action ---------- */
 const PC=['#e2401f','#2346d8','#a87800','#16a37a','#9b4bd6','#d6336c','#0e7c86','#6b5b2e','#c05621','#3b5bdb','#2f9e44','#ae3ec9'];
