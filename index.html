@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How many steps? How much memory?</title>
-<meta name="claude:search" content="An interactive, visual lesson on time and space complexity for students in grades 8 to 10. Students watch loops count steps, race bubble, selection and insertion sort, race linear, binary and jump search, see how steps and memory grow with list size, and learn to choose the right algorithm. Includes puzzles: guess-my-number, a swap-sorting game, a growth-ordering challenge and a quiz. Similar to an algorithm visualiser or Big-O explainer for school.">
+<meta name="claude:search" content="An interactive, visual lesson on time and space complexity for students in grades 8 to 10. Students watch loops count steps, race bubble, selection and insertion sort, race linear, binary and jump search, see how steps and memory grow with list size, and learn to choose the right algorithm. Space-complexity tabs show bytes and photo pixels, reversing a line in place, a time-versus-memory duplicate detector and the hidden waiting pile. Includes 37 puzzles and quizzes. Similar to an algorithm visualiser or Big-O explainer for school.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 @media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
 </style>
 <nav class="navbar" aria-label="Lessons"><div class="scroll" id="tabbar">
- <a href="#start">Start</a><a href="#loops">1 · Loops</a><a href="#sorting">2 · Sorting race</a><a href="#searching">3 · Searching race</a><a href="#growth">4 · How steps grow</a><a href="#bigo">5 · Big-O and Omega</a><a href="#memory">6 · Memory</a><a href="#choose">7 · Choosing</a><a href="#puzzles">8 · Puzzles</a><a href="#cheat">Cheat sheet</a>
+ <a href="#start">Start</a><a href="#loops">1 · Loops</a><a href="#sorting">2 · Sorting race</a><a href="#searching">3 · Searching race</a><a href="#growth">4 · How steps grow</a><a href="#bigo">5 · Big-O and Omega</a><a href="#memory">6 · Memory</a><a href="#bytes">7 · Memory in real life</a><a href="#inplace">8 · Space in action</a><a href="#tradeoff">9 · Time or space?</a><a href="#choose">10 · Choosing</a><a href="#puzzles">11 · Puzzles</a><a href="#cheat">Cheat sheet</a>
 </div></nav>
 
 <header class="hero tab on" id="start">
@@ -317,20 +317,167 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 </section>
 
 <style>
+.line{display:flex;flex-wrap:wrap;gap:6px;min-height:62px;align-items:center;padding:4px 0}
+.pp{width:42px;height:52px;border-radius:21px 21px 8px 8px;display:grid;place-items:center;color:#fff;font-family:Fredoka,sans-serif;font-size:19px;flex:none;transition:transform .15s}
+.pp.hl{outline:4px solid var(--yel);outline-offset:2px;transform:translateY(-4px)}.pp.gone{background:transparent;border:2px dashed var(--soft)}.pp.dim{opacity:.2}
+.lbl{font-weight:800;font-size:15px;margin-top:8px}
+.memrow{display:flex;flex-wrap:wrap;gap:6px;min-height:60px;padding:8px;border:2px dashed var(--line);border-radius:12px;align-items:center}
+.mbox{min-width:62px;padding:5px 9px;border-radius:10px;border:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--bg));font-weight:800;text-align:center;line-height:1.2}
+.mbox small{display:block;font-size:13px;font-weight:700;color:var(--soft)}.mbox.hl{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+.meter{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700;margin:12px 0 0}.meter b{font-family:Fredoka,sans-serif;font-size:26px;font-weight:600;margin-left:4px}
+.demo{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.tbars{display:flex;gap:6px;align-items:flex-end;height:170px;border-bottom:2px solid var(--line)}
+.tb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px}.tb i{display:block;width:100%;background:color-mix(in srgb,var(--blue) 35%,var(--card));border-radius:8px 8px 0 0;transition:background .15s}
+.tb.on i{background:var(--red)}.tb.win i{background:var(--yel)}.tb span{font-size:13px;font-weight:800}
+.sheet{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}.sheet div{min-height:34px;border-radius:6px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--soft)}
+.sheet .tk{background:color-mix(in srgb,var(--blue) 22%,var(--bg));color:var(--ink);border-color:var(--blue)}.sheet .on{border-color:var(--red);background:var(--red);color:#fff}.sheet .dup{background:var(--yel);color:#161a2e;border-color:var(--ink)}
+.pile{display:flex;flex-direction:column;gap:5px;min-height:70px;padding:8px;border:2px dashed var(--line);border-radius:12px;justify-content:flex-end}
+.sticky{background:var(--yel);color:#161a2e;border-radius:6px;padding:6px 10px;font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.unitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.unitgrid div{background:var(--card);border-radius:12px;padding:10px 12px}.unitgrid b{display:block;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;color:var(--blue)}
+section.alt .unitgrid div{background:var(--bg)}
+.chbox{min-width:44px;padding:4px 6px;border-radius:8px;border:2px solid var(--ink);text-align:center;font-family:Fredoka,sans-serif;font-size:22px;line-height:1.1}.chbox small{display:block;font-family:Nunito,sans-serif;font-size:13px;font-weight:700;color:var(--soft)}.chbox.wide{border-color:var(--red)}
+.frames{position:relative;width:100%;aspect-ratio:16/9;border:2px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+.frames div{position:absolute;left:0;top:0;border:2px solid var(--blue);aspect-ratio:16/9;font-size:13px;font-weight:800;color:var(--blue);padding:2px 5px;white-space:nowrap;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-end}.frames div.on{background:color-mix(in srgb,var(--yel) 55%,transparent);border-color:var(--ink);color:var(--ink)}
+.px{display:grid;grid-template-columns:repeat(6,44px);gap:3px}.px button{width:44px;height:44px;padding:0;border-radius:6px;border:2px solid transparent;min-height:0}.px button.sel{border-color:var(--ink);outline:3px solid var(--yel)}
+</style>
+<section id="bytes" class="tab alt">
+ <div class="wrap">
+  <h2>7. Memory in real life</h2>
+  <p class="lede">Before we measure space complexity, let’s get a feel for what memory is and how much things really take up.</p>
+  <div class="two">
+   <div class="box">
+    <h3>Memory is the desk, storage is the cupboard</h3>
+    <p><b>Memory (RAM)</b> is like your desk: the things you are working on <b>right now</b> sit there. It is fast, but small, and it is cleared when the phone switches off. A phone has about <b>8 GB</b>.</p>
+    <p><b>Storage</b> is like your cupboard: photos, songs and apps you keep for later. It is big (often 128 GB or more), but slower.</p>
+    <p style="margin:0"><b>Space complexity is about the desk.</b> While an algorithm runs, all its numbers and extra boxes must fit in memory. If they don’t, the app slows down or crashes.</p>
+   </div>
+   <div class="box">
+    <h3>Your words in bytes</h3>
+    <p>A <b>byte</b> is the smallest box of memory you’ll usually hear about. One English letter takes 1 byte. Type something and see each letter’s box.</p>
+    <input id="by-in" value="Hello class" maxlength="30" aria-label="Type some text" style="width:100%">
+    <div class="line" id="by-boxes" style="margin-top:8px"></div>
+    <p id="by-say" style="font-weight:700;margin:0"></p>
+   </div>
+  </div>
+  <div class="box" style="margin-top:20px">
+   <h3>How big is it?</h3>
+   <p>Each step up the ladder is about <b>1,000 times</b> bigger than the one before.</p>
+   <div class="unitgrid">
+    <div><b>1 byte</b>One letter, like “A”</div><div><b>1 KB</b>≈ 1,000 bytes: a short paragraph</div><div><b>1 MB</b>≈ 1,000 KB: a phone photo is about 3 MB</div><div><b>1 GB</b>≈ 1,000 MB: about an hour of HD video</div><div><b>1 TB</b>≈ 1,000 GB: a big computer hard disk</div>
+   </div>
+   <p style="margin-bottom:6px">Pick a thing, choose how many, and see how much of a phone’s 8 GB memory it fills.</p>
+   <div class="chips" id="sz-item"></div>
+   <label style="font-weight:700;display:block;margin-top:10px;max-width:520px">How many: <b id="sz-cv" style="font-family:Fredoka,sans-serif;font-size:22px;color:var(--blue)"></b><input type="range" id="sz-c" min="0" max="6" step="0.05" value="2"></label>
+   <div class="mrow"><div class="top"><span id="sz-total" style="font-size:17px"></span><span>8 GB phone memory</span></div><div class="t"><i id="sz-bar"></i></div></div>
+   <p id="sz-say" style="font-weight:700;margin:6px 0 0"></p>
+   <p class="note" style="margin:6px 0 0">Sizes are rough, typical figures. Real files vary.</p>
+  </div>
+  <div class="box" style="margin-top:20px">
+   <h3>Photos: quadratic space you can see</h3>
+   <div class="two">
+    <div>
+     <p>A photo is a grid of tiny squares called <b>pixels</b>. Each pixel stores <b>3 numbers</b>: how much red, green and blue. That’s 3 bytes per pixel. Tap a pixel to see its numbers.</p>
+     <div class="px" id="px-grid"></div>
+     <div class="row" id="px-rgb" style="margin-top:10px"></div>
+    </div>
+    <div>
+     <p>Make a photo <b>twice as wide and twice as tall</b>, and it has <b>4 times</b> as many pixels. Memory grows like <b>n × n</b>: that’s O(n²) space, where n is the width.</p>
+     <div class="chips" id="ph-size"></div>
+     <div class="frames" id="ph-frames" style="margin-top:12px"></div>
+     <p id="ph-say" style="font-weight:700;margin:10px 0 0"></p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="inplace" class="tab">
+ <div class="wrap">
+  <h2>8. Space in action</h2>
+  <p class="lede">Two algorithms can give the same answer but need very different amounts of extra memory. Step through each one and watch the <b>memory meter</b>.</p>
+  <div class="box">
+   <h3>Reverse the line</h3>
+   <p>A line of students must turn around so the last student is first. Do we need a second line, or can they swap places inside the same line?</p>
+   <div class="ctl" style="margin:6px 0">
+    <div class="chips" id="rv-mode"><button data-m="copy" aria-pressed="true">Build a new line</button><button data-m="swap" aria-pressed="false">Swap the ends, move inwards</button></div>
+    <label style="width:200px"><span>Students: <b id="rv-nv">8</b></span><input type="range" id="rv-n" min="4" max="12" value="8"></label>
+   </div>
+   <div class="lbl">The line</div><div class="line" id="rv-old"></div>
+   <div class="lbl" style="color:var(--red)">New line (extra memory)</div><div class="line" id="rv-new"></div>
+   <div class="lbl" style="color:var(--red)">Spare spot (extra memory)</div><div class="line" id="rv-spare"></div>
+   <div class="meter"><span>Steps <b id="rv-steps">0</b></span><span>Extra spots now <b id="rv-now">0</b></span><span>Most at once <b id="rv-peak">0</b></span></div>
+   <div class="say" id="rv-say"></div>
+   <div class="ctl" style="margin:12px 0 0"><div class="row"><button class="go" id="rv-go">Run</button><button id="rv-back">Previous step</button><button id="rv-step">Next step</button><button id="rv-re">Restart</button></div><label style="width:150px">Speed<input type="range" id="rv-speed" min="1" max="5" value="3"></label></div>
+  </div>
+  <div class="box" style="margin-top:20px">
+   <h3>Find the tallest: remember just enough</h3>
+   <p>To find the tallest of 10 students, do you need to write everyone’s height down? Or is it enough to remember only the tallest so far?</p>
+   <div class="chips" id="tl-mode" style="margin:6px 0 12px"><button data-m="keep" aria-pressed="true">Remember only the tallest so far</button><button data-m="write" aria-pressed="false">Write every height on the board first</button></div>
+   <div class="tbars" id="tl-bars"></div>
+   <div class="lbl" style="color:var(--red)">Memory boxes in use</div><div class="memrow" id="tl-mem"></div>
+   <div class="meter"><span>Steps <b id="tl-steps">0</b></span><span>Boxes now <b id="tl-now">0</b></span><span>Most at once <b id="tl-peak">0</b></span></div>
+   <div class="say" id="tl-say"></div>
+   <div class="ctl" style="margin:12px 0 0"><div class="row"><button class="go" id="tl-go">Run</button><button id="tl-back">Previous step</button><button id="tl-step">Next step</button><button id="tl-re">Restart</button></div><label style="width:150px">Speed<input type="range" id="tl-speed" min="1" max="5" value="3"></label></div>
+  </div>
+  <div class="recipe">The big idea: <b>O(1) space</b> means the extra memory stays the same however big the input gets: one spare spot, or two boxes. <b>O(n) space</b> means one extra box for every item. When memory is tight, a good programmer asks: <b>what is the least I need to remember?</b></div>
+ </div>
+</section>
+
+<section id="tradeoff" class="tab alt">
+ <div class="wrap">
+  <h2>9. Time or space?</h2>
+  <p class="lede">Sometimes you can make an algorithm faster by giving it more memory. And some memory is hidden: it is used by tasks that are waiting for an answer.</p>
+  <div class="box">
+   <h3>Duplicate detector: a race between time and space</h3>
+   <p>Ten students have roll numbers from 1 to 30. Has anyone got the same roll number as someone else? Two ways to find out run side by side.</p>
+   <div class="chips" id="dp-mode" style="margin:6px 0 12px"><button data-m="dup" aria-pressed="true">There is a repeat</button><button data-m="none" aria-pressed="false">No repeats (worst case)</button></div>
+   <div class="lanes3" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="lane" style="--c:var(--red);background:var(--card)"><h3>Compare every pair</h3><p class="note" style="margin:4px 0">Memory: just 2 boxes (which two students we are comparing).</p>
+     <div class="line" id="dp-a-row"></div><div class="memrow" id="dp-a-mem" style="min-height:0"></div>
+     <div class="meter"><span>Steps <b id="dp-a-steps">0</b></span><span>Memory boxes <b>2</b></span></div><div class="say" id="dp-a-say"></div></div>
+    <div class="lane" style="--c:var(--blue);background:var(--card)"><h3>Tick sheet</h3><p class="note" style="margin:4px 0">Memory: 30 boxes, one for every possible roll number.</p>
+     <div class="line" id="dp-b-row"></div><div class="sheet" id="dp-sheet"></div>
+     <div class="meter"><span>Steps <b id="dp-b-steps">0</b></span><span>Memory boxes <b>30</b></span></div><div class="say" id="dp-b-say"></div></div>
+   </div>
+   <p id="dp-say" style="font-weight:800;font-size:18px;margin:14px 0 0"></p>
+   <div class="ctl" style="margin:12px 0 0"><div class="row"><button class="go" id="dp-go">Run</button><button id="dp-back">Previous step</button><button id="dp-step">Next step</button><button id="dp-re">Restart</button></div><label style="width:150px">Speed<input type="range" id="dp-speed" min="1" max="5" value="3"></label></div>
+  </div>
+  <div class="box" style="margin-top:20px">
+   <h3>Hidden memory: the waiting pile</h3>
+   <p>When a task asks someone else for help and <b>waits</b> for the answer, it has to remember where it was. Each waiting task is a sticky note on a pile. The pile is memory too. Count the people in a queue three different ways.</p>
+   <div class="ctl" style="margin:6px 0">
+    <div class="chips" id="wp-mode"><button data-m="walk" aria-pressed="false">Walk along and count</button><button data-m="chain" aria-pressed="true">Ask the person behind</button><button data-m="half" aria-pressed="false">Find a name by halving</button></div>
+    <label style="width:200px"><span>People: <b id="wp-nv">8</b></span><input type="range" id="wp-n" min="4" max="16" value="8"></label>
+   </div>
+   <div class="two" style="gap:14px">
+    <div><div class="lbl">The queue</div><div class="line" id="wp-q"></div><div class="lbl" id="wp-tl"></div><div class="line" id="wp-tally"></div></div>
+    <div><div class="lbl" style="color:var(--red)">Waiting pile (hidden memory, newest on top)</div><div class="pile" id="wp-pile"></div></div>
+   </div>
+   <div class="meter"><span>Steps <b id="wp-steps">0</b></span><span>Notes in pile <b id="wp-now">0</b></span><span>Most at once <b id="wp-peak">0</b></span></div>
+   <div class="say" id="wp-say"></div>
+   <div class="ctl" style="margin:12px 0 0"><div class="row"><button class="go" id="wp-go">Run</button><button id="wp-back">Previous step</button><button id="wp-step">Next step</button><button id="wp-re">Restart</button></div><label style="width:150px">Speed<input type="range" id="wp-speed" min="1" max="5" value="3"></label></div>
+  </div>
+  <div class="recipe">What to take away: the tick sheet is <b>fast</b> (about n steps) but needs a box for every possible value. Comparing pairs needs <b>almost no memory</b> but about n × n ÷ 2 steps. And “ask the next person” hides <b>n</b> waiting notes, while halving hides only about <b>log n</b>. Programmers call this waiting pile the <b>call stack</b>.</div>
+ </div>
+</section>
+
+<style>
 .helpers{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
 .q{margin:14px 0}.q>div:first-child{font-weight:800;margin-bottom:6px}
+.answer .ml{display:block;margin-top:8px;padding-top:8px;border-top:2px solid rgba(22,26,46,.2);font-weight:700}
 .answer{background:var(--yel);color:#161a2e;border-radius:14px;padding:14px 16px;margin-top:14px}.answer b{font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;display:block}
 </style>
 <section id="choose" class="tab alt">
  <div class="wrap">
-  <h2>7. Choosing the right algorithm</h2>
-  <p class="lede">There's no “best” algorithm for everything. Ask three questions: <b>What does my data look like? How big is it? How often will I do this?</b> Answer them below and see what fits.</p>
+  <h2>10. Choosing the right algorithm</h2>
+  <p class="lede">There's no “best” algorithm for everything. Ask four questions: <b>What does my data look like? How big is it? How often will I do this? How much memory do I have?</b> Answer them below and see what fits. Each answer tells you the time <b>and</b> the extra memory it needs.</p>
   <div class="helpers">
    <div class="box" id="hs">
     <h3>I need to <span style="color:var(--blue)">find</span> something</h3>
     <div class="q"><div>Is the list already in order?</div><div class="chips" data-k="sorted"><button data-v="y" aria-pressed="true">Yes, sorted</button><button data-v="n" aria-pressed="false">No, jumbled</button></div></div>
     <div class="q"><div>How many times will you search it?</div><div class="chips" data-k="times"><button data-v="once" aria-pressed="true">Just once</button><button data-v="many" aria-pressed="false">Again and again</button></div></div>
     <div class="q"><div>How big is it?</div><div class="chips" data-k="size"><button data-v="small" aria-pressed="true">Small, under 20</button><button data-v="big" aria-pressed="false">Big, thousands or more</button></div></div>
+    <div class="q"><div>How much memory do you have?</div><div class="chips" data-k="mem"><button data-v="plenty" aria-pressed="true">Plenty, like a laptop</button><button data-v="tight" aria-pressed="false">Very little, like a smartwatch</button></div></div>
     <div class="answer" id="hs-out"></div>
    </div>
    <div class="box" id="ho">
@@ -338,10 +485,19 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
     <div class="q"><div>Is it almost in order already?</div><div class="chips" data-k="nearly"><button data-v="y" aria-pressed="false">Yes, almost</button><button data-v="n" aria-pressed="true">No, jumbled</button></div></div>
     <div class="q"><div>Is each swap hard work (like moving heavy boxes)?</div><div class="chips" data-k="costly"><button data-v="y" aria-pressed="false">Yes</button><button data-v="n" aria-pressed="true">No</button></div></div>
     <div class="q"><div>How big is it?</div><div class="chips" data-k="size"><button data-v="small" aria-pressed="true">Small, under 1,000</button><button data-v="big" aria-pressed="false">Huge, millions</button></div></div>
+    <div class="q"><div>How much memory do you have?</div><div class="chips" data-k="mem"><button data-v="plenty" aria-pressed="true">Plenty, like a laptop</button><button data-v="tight" aria-pressed="false">Very little, like a smartwatch</button></div></div>
     <div class="answer" id="ho-out"></div>
+   </div>
+   <div class="box" id="hd">
+    <h3>I need to find <span style="color:var(--gold)">repeats</span></h3>
+    <div class="q"><div>How much memory do you have?</div><div class="chips" data-k="mem"><button data-v="plenty" aria-pressed="true">Plenty, like a laptop</button><button data-v="tight" aria-pressed="false">Very little, like a smartwatch</button></div></div>
+    <div class="q"><div>What values can the items have?</div><div class="chips" data-k="range"><button data-v="small" aria-pressed="true">A small range, like roll numbers 1–100</button><button data-v="huge" aria-pressed="false">A huge range, like phone numbers</button></div></div>
+    <div class="q"><div>How many items?</div><div class="chips" data-k="size"><button data-v="small" aria-pressed="true">A few, under 50</button><button data-v="big" aria-pressed="false">Lots, thousands or more</button></div></div>
+    <div class="answer" id="hd-out"></div>
    </div>
   </div>
   <div class="recipe" style="margin-top:20px">The thinking behind it: an algorithm with fewer steps saves <b>time</b>, and one with fewer extra boxes saves <b>memory</b>. Sometimes you trade one for the other, like the tick sheet. Sometimes you pay once to save later: sorting a list takes time, but then every search afterwards becomes fast.</div>
+  <div class="recipe" style="border-color:var(--red)"><b>Three memory questions to ask before you choose:</b> 1. How much memory is there: a laptop, or a tiny device? 2. Does my method need a <b>copy</b> of the data, or can it work <b>in place</b>? 3. Are tasks <b>waiting</b> on each other, building a hidden pile of notes? If memory is tight, choose in-place methods with O(1) extra space, even if they take a little longer.</div>
  </div>
 </section>
 
@@ -374,8 +530,8 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 </style>
 <section id="puzzles" class="tab">
  <div class="wrap">
-  <h2>8. Puzzles</h2>
-  <p class="lede">30 puzzles, each one an algorithm or a complexity idea in disguise. Pick any tile. Most puzzles make up new questions every time you play.</p>
+  <h2>11. Puzzles</h2>
+  <p class="lede">37 puzzles, each one an algorithm or a complexity idea in disguise. Pick any tile. Most puzzles make up new questions every time you play.</p>
   <div class="pmenu" id="pmenu"></div>
   <div id="pzs">
    <div class="box pzl" id="pz-guess" data-t="Guess my number" data-k="Binary search">
@@ -548,6 +704,41 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
    <div class="box pzl" id="pz-20q" data-t="Twenty questions" data-k="Halving">
     <h3>Twenty questions <span>· Halving</span></h3>
     <p>Each yes-or-no question can cut the possibilities in half. How many questions do you need to be sure of finding the secret?</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-xbox" data-t="Count the extra boxes" data-k="Space complexity">
+    <h3>Count the extra boxes <span>· Space complexity</span></h3>
+    <p>How many extra boxes of memory does each method need? Count only the extra memory, not the list itself.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-photo" data-t="Photo memory" data-k="Quadratic space">
+    <h3>Photo memory <span>· Quadratic space</span></h3>
+    <p>Bigger photos have more pixels in both directions. Work out what happens to the memory.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-unit" data-t="Size it up" data-k="Memory units">
+    <h3>Size it up <span>· Memory units</span></h3>
+    <p>Bytes, KB, MB or GB? Pick the unit that fits each thing best.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-desk" data-t="Desk or cupboard?" data-k="Memory vs storage">
+    <h3>Desk or cupboard? <span>· Memory vs storage</span></h3>
+    <p>Is it on the desk (memory, for work happening right now) or in the cupboard (storage, kept for later)?</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-inpl" data-t="In place or copy?" data-k="Space complexity">
+    <h3>In place or copy? <span>· Space complexity</span></h3>
+    <p>Does the method work inside the list it was given, or does it need a whole extra copy?</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-pile" data-t="Height of the waiting pile" data-k="Hidden memory">
+    <h3>Height of the waiting pile <span>· Hidden memory</span></h3>
+    <p>How many sticky notes can pile up while tasks wait for answers? Try the Waiting pile demo in tab 9 first.</p>
+    <div class="play"></div>
+   </div>
+   <div class="box pzl" id="pz-tick" data-t="Tick sheet or pair check?" data-k="Time vs space">
+    <h3>Tick sheet or pair check? <span>· Time vs space</span></h3>
+    <p>Pick the duplicate detector that suits the situation: the fast one that needs memory, or the slow one that needs almost none.</p>
     <div class="play"></div>
    </div>
   </div>
@@ -849,17 +1040,133 @@ function attMake(){const pres=shuffle(Array.from({length:40},(_,i)=>i+1)).slice(
   $('#a-c1').textContent=`Look ${i+1}: roll number ${pres[i]}. Not ${roll}, keep scanning.`;yield}})()}
 const attSim=Sim({make:attMake,go:'#a-go',step:'#a-step',back:'#a-back',fresh:'#a-new',speed:'#a-speed',label:'Start checking',again:'Try a new roll number',scale:()=>.5});attSim.reset();
 
+
+/* ---------- Memory in real life ---------- */
+const enc=new TextEncoder();
+function byDraw(){const t=$('#by-in').value,ch=Array.from(t);let tot=0;
+ $('#by-boxes').innerHTML=ch.map(c=>{const b=enc.encode(c).length;tot+=b;const sh=c===' '?'␣':c.replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');return`<span class="chbox ${b>1?'wide':''}">${sh}<small>${b} byte${b>1?'s':''}</small></span>`}).join('');
+ $('#by-say').textContent=ch.length?`${ch.length} character${ch.length>1?'s':''} = ${tot} byte${tot===1?'':'s'}. A space counts too. Letters in Kannada or Hindi, such as ಕ or क, take 3 bytes each: try one!`:'Type something above.'}
+$('#by-in').oninput=byDraw;byDraw();
+const SZ=[['A letter',1],['A text message',100],['A textbook page (text only)',3000],['A phone photo',3e6],['A 4-minute song',4e6],['1 hour of HD video',1.5e9]];
+let szI=3;
+$('#sz-item').innerHTML=SZ.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===szI}">${x[0]}</button>`).join('');
+function szDraw(){const c=Math.round(10**+$('#sz-c').value),[nm,sz]=SZ[szI],tot=c*sz,pct=tot/PHONE*100,over=tot>PHONE;
+ $('#sz-cv').textContent=fmt(c);$('#sz-total').textContent=`${fmt(c)} × ${nm[0].toLowerCase()+nm.slice(1)} ≈ ${bytes(tot)}`;
+ const bar=$('#sz-bar');bar.style.width=Math.min(100,Math.max(.6,pct))+'%';bar.classList.toggle('over',over);
+ $('#sz-say').textContent=(over?`Too big! That is ${(tot/PHONE).toFixed(1)} times a phone’s whole memory. `:`That fills ${pct<.01?'less than 0.01':pct<1?pct.toFixed(2):Math.round(pct)}% of the phone’s memory. `)+`8 GB holds about ${fmt(Math.floor(PHONE/sz))} of these.`}
+chips($('#sz-item'),b=>{szI=+b.dataset.i;szDraw()});$('#sz-c').oninput=szDraw;szDraw();
+const pxC=(r,c)=>[255-r*18,90+c*25-r*6,60+r*30];
+$('#px-grid').innerHTML=Array.from({length:36},(_,i)=>{const[r,g,b]=pxC(i/6|0,i%6);return`<button data-i="${i}" style="background:rgb(${r},${g},${b})" aria-label="Pixel ${i+1}"></button>`}).join('');
+function pxPick(i){$$('#px-grid button').forEach((b,j)=>b.classList.toggle('sel',j===i));const v=pxC(i/6|0,i%6);
+ $('#px-rgb').innerHTML=['Red','Green','Blue'].map((l,k)=>`<span class="mbox" style="border-color:${['#e2401f','#16a37a','#2346d8'][k]}"><small>${l}</small>${v[k]}</span>`).join('')+'<span style="font-weight:700">= 3 bytes for this one pixel</span>'}
+$('#px-grid').onclick=e=>{const b=e.target.closest('button');if(b)pxPick(+b.dataset.i)};pxPick(14);
+const PH=[['Small',320,180],['HD',1280,720],['Full HD',1920,1080],['4K',3840,2160],['8K',7680,4320]];let phI=2;
+$('#ph-size').innerHTML=PH.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===phI}">${x[0]}</button>`).join('');
+function phDraw(){$('#ph-frames').innerHTML=PH.slice().reverse().map(([n,w],k)=>{const i=PH.length-1-k;return`<div class="${i===phI?'on':''}" style="width:${w/7680*100}%">${w>=1280?n:''}</div>`}).join('');
+ const[n,w,h]=PH[phI],px=w*h;let msg=`${n}: ${fmt(w)} × ${fmt(h)} = ${fmt(px)} pixels × 3 bytes ≈ ${bytes(px*3)}.`;
+ if(phI){const[pn,pw]=PH[phI-1],r=w/pw;msg+=` Compared with ${pn}, it is ${r} times as wide and ${r} times as tall, so it needs ${r*r} times the memory.`}
+ $('#ph-say').textContent=msg}
+chips($('#ph-size'),b=>{phI=+b.dataset.i;phDraw()});phDraw();
+
+/* ---------- Space in action ---------- */
+const PC=['#e2401f','#2346d8','#a87800','#16a37a','#9b4bd6','#d6336c','#0e7c86','#6b5b2e','#c05621','#3b5bdb','#2f9e44','#ae3ec9'];
+const ppl=(v,cls='')=>`<span class="pp ${cls}" style="background:${PC[v%12]}">${String.fromCharCode(65+v)}</span>`;
+const setM=(p,st,now,pk)=>{$('#'+p+'-steps').textContent=st;$('#'+p+'-now').textContent=now;$('#'+p+'-peak').textContent=pk};
+let rvMode='copy';
+function rvMake(){const n=+$('#rv-n').value,old=Array.from({length:n},(_,i)=>i),neu=[],nm=v=>String.fromCharCode(65+v);let spare=null,steps=0,peak=0,hi=[];$('#rv-nv').textContent=n;
+ const draw=say=>{$('#rv-old').innerHTML=old.map((v,i)=>v===null?'<span class="pp gone"></span>':ppl(v,hi.includes(i)?'hl':'')).join('');
+  $('#rv-new').innerHTML=rvMode==='copy'?(neu.map(v=>ppl(v)).join('')||'<span class="note">Empty so far</span>'):'<span class="note">Not needed for this method.</span>';
+  $('#rv-spare').innerHTML=spare===null?'<span class="pp gone"></span>':ppl(spare);
+  const now=neu.length+(spare===null?0:1);peak=Math.max(peak,now);setM('rv',steps,now,peak);$('#rv-say').textContent=say};
+ draw(rvMode==='copy'?'Method: build a brand-new line by copying students from the back of the old line. Press Run or Next step.':'Method: swap the students at the two ends using one spare spot, then move inwards. Press Run or Next step.');
+ return(function*(){
+  if(rvMode==='copy'){for(let i=n-1;i>=0;i--){steps++;hi=[i];neu.push(old[i]);
+   draw(`Step ${steps}: copy ${nm(old[i])} from spot ${i+1} of the line into spot ${neu.length} of the new line.`+(i===0?` Done! It worked, but the new line needed ${n} extra spots, one for every student. That is O(n) space.`:''));yield i===0?'end':0}}
+  else{let i=0,j=n-1;while(i<j){const a=old[i],b=old[j],last=i+1>=j-1;
+   steps++;hi=[i,j];spare=a;old[i]=null;draw(`Step ${steps}: ${nm(a)} steps out of spot ${i+1} into the spare spot.`);yield;
+   steps++;old[i]=b;old[j]=null;draw(`Step ${steps}: ${nm(b)} moves from spot ${j+1} to spot ${i+1}.`);yield;
+   steps++;old[j]=a;spare=null;draw(`Step ${steps}: ${nm(a)} moves from the spare spot to spot ${j+1}.`+(last?` Done! The line is reversed, and we never needed more than 1 spare spot, however long the line. That is O(1) space.`:''));yield last?'end':0;i++;j--}}})()}
+const rvSim=Sim({make:rvMake,go:'#rv-go',step:'#rv-step',back:'#rv-back',reset:'#rv-re',speed:'#rv-speed'});
+chips($('#rv-mode'),b=>{rvMode=b.dataset.m;rvSim.reset()});$('#rv-n').oninput=()=>rvSim.reset();rvSim.reset();
+let tlMode='keep';
+function tlMake(){const n=10,h=Array.from({length:n},()=>rand(120,178));let steps=0,peak=0,cur=-1,board=[],best=null,who=null,hb=-1,fin=false;
+ const draw=say=>{$('#tl-bars').innerHTML=h.map((v,i)=>`<div class="tb ${i===cur?'on':''} ${fin&&i===who?'win':''}"><span>${v}</span><i style="height:${(v-95)/85*100}%"></i><span>S${i+1}</span></div>`).join('');
+  const bx=tlMode==='keep'?[['Tallest so far',best===null?'–':best+' cm'],['Who',who===null?'–':'S'+(who+1)]]:board.map((v,i)=>[`S${i+1}`,v+' cm']);
+  $('#tl-mem').innerHTML=bx.map(([l,v],i)=>`<span class="mbox ${tlMode==='write'&&i===hb?'hl':''}"><small>${l}</small>${v}</span>`).join('')||'<span class="note">No boxes used yet</span>';
+  peak=Math.max(peak,bx.length);setM('tl',steps,bx.length,peak);$('#tl-say').textContent=say};
+ draw(tlMode==='keep'?'Two boxes are ready: the tallest height so far, and who it belongs to. Press Run or Next step.':'Every height will be written on the board first, one box per student. Press Run or Next step.');
+ return(function*(){
+  if(tlMode==='keep'){for(let i=0;i<n;i++){steps++;cur=i;let m;if(best===null||h[i]>best){best=h[i];who=i;m=`S${i+1} is ${h[i]} cm: taller than anyone so far, so update both boxes.`}else m=`S${i+1} is ${h[i]} cm: not taller than ${best} cm, so the boxes stay the same.`;
+   if(i===n-1){fin=true;cur=-1;m+=` Done! The tallest is S${who+1} at ${best} cm. We only ever used 2 boxes, and would still need just 2 for a whole school: O(1) space.`}draw(`Step ${steps}: ${m}`);yield i===n-1?'end':0}}
+  else{for(let i=0;i<n;i++){steps++;cur=i;board.push(h[i]);draw(`Step ${steps}: write S${i+1}'s height, ${h[i]} cm, on the board. That's one more box.`);yield}
+   cur=-1;for(let i=0;i<n;i++){steps++;hb=i;if(best===null||board[i]>best){best=board[i];who=i}const last=i===n-1;if(last)fin=true;
+    draw(`Step ${steps}: read the board: S${i+1} wrote ${board[i]} cm.`+(last?` Done! Same answer, S${who+1} at ${best} cm, but it took twice the steps and ${n} boxes, one per student: O(n) space.`:''));yield last?'end':0}}})()}
+const tlSim=Sim({make:tlMake,go:'#tl-go',step:'#tl-step',back:'#tl-back',reset:'#tl-re',speed:'#tl-speed'});
+chips($('#tl-mode'),b=>{tlMode=b.dataset.m;tlSim.reset()});tlSim.reset();
+
+/* ---------- Time or space? ---------- */
+let dpMode='dup';
+function dpMake(){const n=10,R=30,rolls=shuffle(Array.from({length:R},(_,i)=>i+1)).slice(0,n);if(dpMode==='dup'){const a=rand(0,n-1);let b;do b=rand(0,n-1);while(b===a);rolls[b]=rolls[a]}
+ let i=0,j=1,sA=0,dA=false,k=-1,sB=0,dB=false,tick=new Set(),dupB=null,cur=null,mA='Press Run or Next step.',mB='Press Run or Next step.';
+ const draw=()=>{$('#dp-a-row').innerHTML=rolls.map((v,x)=>`<span class="mbox ${!dA&&(x===i||x===j)&&sA?'hl':''}" style="min-width:44px">${v}</span>`).join('');
+  $('#dp-a-mem').innerHTML=`<span class="mbox"><small>First</small>S${i+1}</span><span class="mbox"><small>Second</small>S${Math.min(j,n-1)+1}</span>`;
+  $('#dp-b-row').innerHTML=rolls.map((v,x)=>`<span class="mbox ${x===k&&!dB?'hl':''}" style="min-width:44px">${v}</span>`).join('');
+  $('#dp-sheet').innerHTML=Array.from({length:R},(_,x)=>`<div class="${x+1===dupB?'dup':x+1===cur?'on':tick.has(x+1)?'tk':''}">${tick.has(x+1)?'✓':x+1}</div>`).join('');
+  $('#dp-a-steps').textContent=sA;$('#dp-b-steps').textContent=sB;$('#dp-a-say').textContent=mA;$('#dp-b-say').textContent=mB};
+ $('#dp-say').textContent='';draw();
+ return(function*(){while(!dA||!dB){
+  if(!dA){sA++;const x=rolls[i],y=rolls[j];
+   if(x===y){dA=true;mA=`Step ${sA}: S${i+1} and S${j+1} both have roll number ${x}. Repeat found!`}
+   else{mA=`Step ${sA}: compare S${i+1} (${x}) with S${j+1} (${y}). Different.`;let ni=i,nj=j+1;if(nj>=n){ni++;nj=ni+1}
+    if(ni>=n-1){dA=true;mA+=` That was the last pair: no repeats.`}else{i=ni;j=nj}}}
+  if(!dB){sB++;k++;const r=rolls[k];cur=r;
+   if(tick.has(r)){dB=true;dupB=r;mB=`Step ${sB}: S${k+1} has ${r}, and box ${r} is already ticked. Repeat found!`}
+   else{tick.add(r);mB=`Step ${sB}: S${k+1} has ${r}. Box ${r} is empty, so tick it.`;if(k===n-1){dB=true;cur=null;mB+=' Everyone checked: no repeats.'}}}
+  draw();if(dA&&dB){$('#dp-say').textContent=`Compare every pair: ${sA} steps with 2 boxes. Tick sheet: ${sB} steps with 30 boxes. `+(sB<sA?'The tick sheet won by spending more memory.':sB>sA?'This time comparing pairs got lucky: the repeat was right at the start. Usually the tick sheet wins. Try a new class!':'A tie this time. Try a new class!');yield'end';return}yield}})()}
+const dpSim=Sim({make:dpMake,go:'#dp-go',step:'#dp-step',back:'#dp-back',reset:'#dp-re',speed:'#dp-speed',again:'New class'});
+chips($('#dp-mode'),b=>{dpMode=b.dataset.m;dpSim.reset()});dpSim.reset();
+let wpMode='chain';
+function wpMake(){const n=+$('#wp-n').value,vals=Array.from({length:n},(_,i)=>i+1);let steps=0,peak=0,pile=[],hi=-1,out=null,tally=null;$('#wp-nv').textContent=n;
+ const draw=say=>{$('#wp-q').innerHTML=vals.map((v,i)=>`<span class="pp ${i===hi?'hl':''} ${out&&(i<out[0]||i>out[1])?'dim':''}" style="background:${PC[i%12]}">${wpMode==='half'?String.fromCharCode(65+i):v}</span>`).join('');
+  $('#wp-tl').textContent=wpMode==='walk'?'Tally box':'';$('#wp-tally').innerHTML=wpMode==='walk'?`<span class="mbox"><small>Counted so far</small>${tally??0}</span>`:'';
+  $('#wp-pile').innerHTML=pile.length?pile.slice().reverse().map(t=>`<div class="sticky">${t}</div>`).join(''):'<span class="note">The pile is empty.</span>';
+  peak=Math.max(peak,pile.length);setM('wp',steps,pile.length,peak);$('#wp-say').textContent=say};
+ const t=rand(0,n-1);
+ draw(wpMode==='walk'?'Walk along the queue with one tally box. Press Run or Next step.':wpMode==='chain'?'Person 1 wants to know how many people are in the queue, so asks the person behind, who asks the next person… Press Run or Next step.':`The queue is in alphabetical order. Find ${String.fromCharCode(65+t)} by passing half the queue to a new helper each time. Press Run or Next step.`);
+ return(function*(){
+  if(wpMode==='walk'){tally=0;for(let k=0;k<n;k++){steps++;hi=k;tally=k+1;draw(`Step ${steps}: walk to person ${k+1} and add 1 to the tally: ${tally}.`+(k===n-1?` Done: ${n} people. One tally box, and the waiting pile stayed empty: O(1) space.`:''));yield k===n-1?'end':0}}
+  else if(wpMode==='chain'){for(let k=0;k<n;k++){steps++;hi=k;pile.push(`Person ${k+1}: waiting for an answer`);
+    draw(k<n-1?`Step ${steps}: person ${k+1} asks person ${k+2}, “How many people from you to the end?”, and waits. A note goes on the pile.`:`Step ${steps}: person ${n} is last, so the answer is easy: “Just me, 1.”`);yield}
+   for(let k=n-1;k>=0;k--){steps++;hi=k;pile.pop();draw(`Step ${steps}: person ${k+1} answers ${n-k}${k?` back to person ${k}`:'. That is the answer!'}. Their note leaves the pile.`+(k===0?` Done: ${n} people, but the pile grew to ${n} notes, one for every waiting person: O(n) hidden space.`:''));yield k===0?'end':0}}
+  else{let lo=0,hh=n-1,lv=0;const L=String.fromCharCode(65+t);
+   while(true){steps++;lv++;pile.push(`Helper ${lv}: searching ${String.fromCharCode(65+lo)}–${String.fromCharCode(65+hh)}`);out=[lo,hh];const m=(lo+hh)>>1;hi=m;
+    if(m===t){draw(`Step ${steps}: helper ${lv} looks at the middle of ${String.fromCharCode(65+lo)}–${String.fromCharCode(65+hh)} and finds ${L}! Now the answer travels back down the pile.`);yield;break}
+    const go=m<t;draw(`Step ${steps}: helper ${lv} looks at the middle, ${String.fromCharCode(65+m)}. ${L} comes ${go?'after':'before'} it, so the ${go?'right':'left'} half goes to a new helper, and helper ${lv} waits.`);yield;if(go)lo=m+1;else hh=m-1}
+   while(pile.length){steps++;pile.pop();const left=pile.length;draw(left?`Step ${steps}: helper ${left+1} passes the answer back to helper ${left}. Note removed.`:`Step ${steps}: helper 1 has the answer. Done! The pile only reached ${peak} notes for ${n} people, because each helper takes half: about log n hidden space.`);yield left?0:'end'}}})()}
+const wpSim=Sim({make:wpMake,go:'#wp-go',step:'#wp-step',back:'#wp-back',reset:'#wp-re',speed:'#wp-speed'});
+chips($('#wp-mode'),b=>{wpMode=b.dataset.m;wpSim.reset()});$('#wp-n').oninput=()=>wpSim.reset();wpSim.reset();
+
 /* ---------- Choosing helpers ---------- */
 function helper(root,out,decide){const st={};root.querySelectorAll('.chips').forEach(c=>{st[c.dataset.k]=pressed(c).dataset.v;chips(c,b=>{st[c.dataset.k]=b.dataset.v;out.innerHTML=decide(st)})});out.innerHTML=decide(st)}
+const ML=t=>`<span class="ml">Extra memory: ${t}</span>`;
 helper($('#hs'),$('#hs-out'),s=>{
- if(s.sorted==='y')return s.size==='small'?'<b>Any of them works</b>With so few items every method is instant. Binary search is still the smartest habit.':'<b>Binary search</b>The list is sorted, so you can halve it each time: about 20 checks for a million items. Jump search is a good backup if going backwards is slow, like rewinding a video tape.';
- if(s.times==='once')return'<b>Linear search</b>The list is jumbled and you only need to search once. Sorting it first would take far longer than simply checking every item.';
- return s.size==='small'?'<b>Linear search</b>The list is tiny, so checking every item is quick even if you do it often.':'<b>Sort once, then binary search</b>Pay the cost of sorting one time. After that, every search is lightning fast. Over many searches, this saves a huge amount of time.'});
+ if(s.sorted==='y')return(s.size==='small'?'<b>Any of them works</b>With so few items every method is instant. Binary search is still the smartest habit.':'<b>Binary search</b>The list is sorted, so you can halve it each time: about 20 checks for a million items. Jump search is a good backup if going backwards is slow, like rewinding a video tape.')+ML('O(1). Binary search only remembers three positions (left, right and middle), so it suits tiny devices too.');
+ if(s.times==='once')return'<b>Linear search</b>The list is jumbled and you only need to search once. Sorting it first would take far longer than simply checking every item.'+ML('O(1). Just remember where you are in the list.');
+ if(s.size==='small')return'<b>Linear search</b>The list is tiny, so checking every item is quick even if you do it often.'+ML('O(1). Nothing extra to store.');
+ return s.mem==='plenty'?'<b>Build a tick sheet once, then look things up</b>With memory to spare, keep one box for every possible value. After that, every search is a single look: O(1) time. If the values can be huge, like phone numbers, sort once and use binary search instead.'+ML('O(range): one box per possible value. You are spending memory to save time.')
+  :'<b>Sort in place once, then binary search</b>There is no room for a tick sheet or a copy. Sort the list inside itself (one spare box), then every search halves it.'+ML('O(1). The in-place sort needs one spare box, and binary search needs three.')});
 helper($('#ho'),$('#ho-out'),s=>{
- if(s.size==='big')return'<b>None of these three!</b>Bubble, selection and insertion sort are all n × n. For millions of items that could take hours. Use a faster n log n sort such as merge sort, the next level up.';
- if(s.nearly==='y')return'<b>Insertion sort</b>Each item only slides a little way, so it finishes in about n steps instead of n × n.';
- if(s.costly==='y')return'<b>Selection sort</b>It makes at most one swap per item (n − 1 swaps in total), the fewest of the three. Great when moving things is the expensive part.';
- return'<b>Insertion sort</b>For small, jumbled lists it is usually the quickest of the three. Bubble sort is mainly useful for learning how sorting works.'});
+ if(s.size==='big')return s.mem==='plenty'?'<b>Merge sort, not these three</b>Bubble, selection and insertion sort are n × n, which could take hours for millions of items. Merge sort is n log n: seconds instead of hours.'+ML('O(n). Merge sort builds sorted pieces in a second area of memory, one extra box per item. Fine on a laptop.')
+  :'<b>Heap sort, not these three</b>Our three sorts are far too slow for millions of items, and merge sort needs a whole extra copy that will not fit. Heap sort is n log n and works in place.'+ML('O(1). Heap sort swaps items inside the list, like our three sorts, but much faster.');
+ const tight=s.mem==='tight'?' Good news for your tiny device: it sorts in place.':'';
+ if(s.nearly==='y')return'<b>Insertion sort</b>Each item only slides a little way, so it finishes in about n steps instead of n × n.'+ML('O(1): one spare box.'+tight);
+ if(s.costly==='y')return'<b>Selection sort</b>It makes at most one swap per item (n − 1 swaps in total), the fewest of the three. Great when moving things is the expensive part.'+ML('O(1): one spare box.'+tight);
+ return'<b>Insertion sort</b>For small, jumbled lists it is usually the quickest of the three. Bubble sort is mainly useful for learning how sorting works.'+ML('O(1): one spare box. All three of our sorts work in place, so memory does not decide between them.')});
+helper($('#hd'),$('#hd-out'),s=>{
+ if(s.mem==='plenty'&&s.range==='small')return'<b>Tick sheet</b>Make one box for every possible value, then walk through the items once, ticking as you go. The first box that is already ticked is a repeat. Only about n steps.'+ML('O(range): one box per possible value, like 100 boxes for roll numbers 1–100. Memory traded for speed.');
+ if(s.size==='small')return'<b>Compare every pair</b>With only a few items, n × n ÷ 2 comparisons is still quick: 50 items is at most 1,225 comparisons.'+ML(`O(1): just two boxes for the two items being compared.${s.range==='huge'?' A tick sheet would need a box for every possible phone number: far too many!':''}`);
+ return s.mem==='plenty'?'<b>Sort a copy, then check neighbours</b>A tick sheet would need a box for every possible value, which is far too many. Sort a copy of the list instead: repeats end up side by side, so one walk finds them. The original list stays untouched.'+ML('O(n): the sorted copy needs one box per item.')
+  :'<b>Sort in place, then check neighbours</b>Sort the list inside itself with a fast in-place sort such as heap sort, then walk along once: any repeat sits right next to its twin. Much faster than comparing every pair, with no extra memory. (It does change the order of the list.)'+ML('O(1): no tick sheet and no copy, just a spare box for swapping.')});
 
 /* ---------- Puzzles: menu + shared engine ---------- */
 const PZ=$$('.pzl');let pzI=0;
@@ -1165,6 +1472,66 @@ engine('pz-trade',fixed([
 /* 30. Twenty questions */
 engine('pz-20q',()=>{const c=pick([['a secret student in a class of',pick([8,16,30,40,50,64])],['a secret number from 1 to',pick([10,20,100,128,1000])],['a secret day of the year, out of',365],['a secret word from a list of',pick([500,1024,5000])]]),N=c[1],k=Math.ceil(Math.log2(N));
  return{q:`You may only ask yes-or-no questions. What is the fewest questions that always lets you find ${c[0]} ${fmt(N)}?`,a:k,w:`Each question can halve the possibilities, so k questions can tell apart 2 × 2 × … (k times) possibilities. ${k} questions cover ${fmt(2**k)}, which is enough for ${fmt(N)}. ${k-1} questions only cover ${fmt(2**(k-1))}.`}},6,true);
+
+
+/* ---------- Puzzles 31–37: space ---------- */
+engine('pz-xbox',()=>{const t=rand(0,5),n=pick([6,8,10,20,30,50]);
+ if(t===0)return{q:`A line of ${n} students is reversed by building a brand-new line. How many extra spots does the new line need?`,a:n,w:`One spot for every student: ${n} extra spots. O(n) space.`};
+ if(t===1)return{q:`The same line of ${n} students is reversed by swapping the two ends and moving inwards. What is the most extra spots needed at any moment?`,a:1,w:'Only one spare spot is ever needed, however long the line. O(1) space.'};
+ if(t===2)return{q:`To find the tallest of ${n} students, you remember only the tallest height so far and who it is. How many boxes of memory?`,a:2,w:'Two boxes, whatever the class size. O(1) space.'};
+ if(t===3){const R=pick([40,60,100,500]);return{q:`A tick sheet has one box for every roll number from 1 to ${R}. How many boxes does it use?`,a:R,w:`One box per possible roll number: ${R}. It needs them all, even for students who are absent.`}}
+ if(t===4){const m=pick([4,5,6,8,10]);return{q:`A tournament chart has one row and one column for each of ${m} players. How many boxes does the chart have?`,a:m*m,w:`${m} rows × ${m} columns = ${m*m} boxes. Memory grows like n × n: O(n²) space.`}}
+ const w=pick([2,3,4,5,10]),h=pick([2,3,4,5]);return{q:`A tiny picture is ${w} pixels wide and ${h} pixels tall. Each pixel stores 3 numbers (red, green, blue). How many numbers does the picture store?`,a:w*h*3,w:`${w} × ${h} = ${w*h} pixels, × 3 numbers each = ${w*h*3}.`}},6,true);
+
+engine('pz-photo',()=>{const k=pick([2,3,4]),m=pick([2,3,5,6]),o=[m,m*k,m*k*k,m*k*k*k].map(x=>`${fmt(x)} MB`);
+ return keep(`A photo uses ${m} MB of memory. A new camera takes photos ${k} times as wide and ${k} times as tall. About how much memory does one new photo use?`,o,2,`${k} times as wide and ${k} times as tall means ${k} × ${k} = ${k*k} times as many pixels: ${m} × ${k*k} = ${m*k*k} MB.`)},6);
+
+const UN=['Bytes','Kilobytes (KB)','Megabytes (MB)','Gigabytes (GB)'];
+engine('pz-unit',fixed([
+ ['One short text message',UN,0,'About 100 letters, so about 100 bytes.'],
+ ['Your name typed out',UN,0,'One byte per English letter: just a few bytes.'],
+ ['A page of plain text',UN,1,'A few thousand letters: a few KB.'],
+ ['A short essay saved as plain text',UN,1,'Maybe 10,000 letters: about 10 KB.'],
+ ['A photo from a phone camera',UN,2,'Millions of pixels, stored compactly: about 3 MB.'],
+ ['A 4-minute song',UN,2,'About 4 MB.'],
+ ['The memory (RAM) inside a phone',UN,3,'Most phones have a few GB, such as 8 GB.'],
+ ['A two-hour HD movie',UN,3,'A few GB.']]),8);
+
+const DK=['Memory (RAM): the desk','Storage: the cupboard'];
+engine('pz-desk',fixed([
+ ['The game you are playing right now',DK,0,'It is being worked on this moment, so it sits in memory.'],
+ ['Photos you took last year',DK,1,'Kept for later, so they live in storage.'],
+ ['The numbers a sorting algorithm is working on',DK,0,'An algorithm’s data must be in memory while it runs.'],
+ ['An app you installed but have not opened',DK,1,'It waits in storage until you open it.'],
+ ['The web page open on your screen',DK,0,'It is in use right now: memory.'],
+ ['A movie you downloaded to watch next week',DK,1,'Kept for later: storage.'],
+ ['The spare box used while swapping two cards',DK,0,'It exists only while the swap happens: memory.'],
+ ['Your saved homework file',DK,1,'Saved means kept even after switching off: storage.']]),8);
+
+const IP=['In place: a few extra boxes, O(1)','Needs a copy: n extra boxes, O(n)'];
+engine('pz-inpl',fixed([
+ ['Reverse a line by swapping the two ends and moving inwards.',IP,0,'Only one spare spot is ever used.'],
+ ['Reverse a list by writing it out backwards on a fresh sheet.',IP,1,'The fresh sheet holds every item again.'],
+ ['Bubble sort.',IP,0,'It swaps neighbours inside the list, using one spare box.'],
+ ['Selection sort.',IP,0,'It swaps inside the list, using one spare box.'],
+ ['Make a sorted copy and keep the original as well.',IP,1,'The copy needs a box for every item.'],
+ ['Find the tallest student, remembering only the tallest so far.',IP,0,'Two boxes, whatever the class size.'],
+ ['Write every height on the board, then pick the biggest.',IP,1,'The board needs one box per student.'],
+ ['Insertion sort of the cards in your hand.',IP,0,'Cards slide around inside your hand. No second hand needed!']]),8);
+
+engine('pz-pile',()=>{const t=rand(0,2),n=pick([5,8,10,16,20,32,50,100]);
+ if(t===0)return{q:`${n} people stand in a queue. You walk along and count them with one tally box. How many notes end up on the waiting pile at most?`,a:0,w:'Nobody waits for anybody: the pile stays empty, and only the tally box is used.'};
+ if(t===1)return{q:`${n} people count themselves by each asking the person behind and waiting for the answer. What is the most notes on the waiting pile at once?`,a:n,w:`Everyone is waiting at the same moment, just before the last person answers: ${n} notes. O(n) hidden space.`};
+ const a=Math.floor(Math.log2(n))+1;return{q:`A name is found in an alphabetical queue of ${n} people by passing half to a new helper each time. What is the most notes the waiting pile could ever reach?`,a,w:`Each helper takes half, so there are at most ${a} helpers in a row: ${a} notes. About log n hidden space.`}},6,true);
+
+const TK=['Tick sheet: fast, uses more memory','Compare every pair: slow, uses almost no memory'];
+engine('pz-tick',fixed([
+ ['A class of 40 has roll numbers up to 60, and the computer has plenty of memory.',TK,0,'60 boxes is nothing for a computer, and it is far faster: about 40 steps instead of up to 780.'],
+ ['A tiny robot has memory for only 3 numbers and must check 10 cards for repeats.',TK,1,'There is no room for a tick sheet, and 10 cards means at most 45 comparisons.'],
+ ['A laptop checks 1 lakh exam numbers (up to 10 lakh) for repeats.',TK,0,'10 lakh boxes fit easily, and comparing every pair would take about 500 crore steps.'],
+ ['Only 8 numbers, but each can be as big as 1 trillion, and memory is tight.',TK,1,'A tick sheet would need a trillion boxes! Comparing 8 numbers is just 28 comparisons.'],
+ ['A school app checks 2,000 admission numbers (up to 5,000) every day.',TK,0,'5,000 boxes is small, and it saves about 20 lakh comparisons each day.'],
+ ['A basic calculator with very little memory checks 6 numbers.',TK,1,'Just 15 comparisons, and no tick sheet would fit.']]),6);
 
 /* ---------- Tabs ---------- */
 const tabs=$$('.tab'),ids=tabs.map(t=>t.id),names=$$('#tabbar a').map(a=>a.textContent);
