@@ -323,7 +323,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 .lbl{font-weight:800;font-size:15px;margin-top:8px}
 .memrow{display:flex;flex-wrap:wrap;gap:6px;min-height:60px;padding:8px;border:2px dashed var(--line);border-radius:12px;align-items:center}
 .mbox{min-width:62px;padding:5px 9px;border-radius:10px;border:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--bg));font-weight:800;text-align:center;line-height:1.2}
-.mbox small{display:block;font-size:13px;font-weight:700;color:var(--soft)}.mbox.hl{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+.mbox small{display:block;font-size:13px;font-weight:700;color:var(--soft)}.mbox.dup{background:var(--yel);color:#161a2e;border-color:var(--ink)}.mbox.done{opacity:.45}.mbox.hl{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--bg))}
 .meter{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700;margin:12px 0 0}.meter b{font-family:Fredoka,sans-serif;font-size:26px;font-weight:600;margin-left:4px}
 .demo{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .tbars{display:flex;gap:6px;align-items:flex-end;height:170px;border-bottom:2px solid var(--line)}
@@ -1162,20 +1162,21 @@ chips($('#tl-mode'),b=>{tlMode=b.dataset.m;tlSim.reset()});tlSim.reset();
 /* ---------- Time or space? ---------- */
 let dpMode='dup';
 function dpMake(){const n=10,R=30,rolls=shuffle(Array.from({length:R},(_,i)=>i+1)).slice(0,n);if(dpMode==='dup'){const a=rand(0,n-1);let b;do b=rand(0,n-1);while(b===a);rolls[b]=rolls[a]}
- let i=0,j=1,sA=0,dA=false,k=-1,sB=0,dB=false,tick=new Set(),dupB=null,cur=null,mA='Press Run or Next step.',mB='Press Run or Next step.';
- const draw=()=>{$('#dp-a-row').innerHTML=rolls.map((v,x)=>`<span class="mbox ${!dA&&(x===i||x===j)&&sA?'hl':''}" style="min-width:44px">${v}</span>`).join('');
-  $('#dp-a-mem').innerHTML=`<span class="mbox"><small>First</small>S${i+1}</span><span class="mbox"><small>Second</small>S${Math.min(j,n-1)+1}</span>`;
-  $('#dp-b-row').innerHTML=rolls.map((v,x)=>`<span class="mbox ${x===k&&!dB?'hl':''}" style="min-width:44px">${v}</span>`).join('');
+ let i=0,j=1,pa=-1,pb=-1,fA=false,sA=0,dA=false,k=-1,fk=-1,sB=0,dB=false,tick=new Set(),dupB=null,cur=null,mA='Press Run or Next step.',mB='Press Run or Next step.';
+ /* pa,pb = the pair compared in this step; k = the student checked in this step; fA/fk mark a found repeat */
+ const draw=()=>{$('#dp-a-row').innerHTML=rolls.map((v,x)=>`<span class="mbox ${x===pa||x===pb?(fA?'dup':'hl'):''}" style="min-width:44px"><small>S${x+1}</small>${v}</span>`).join('');
+  $('#dp-a-mem').innerHTML=pa<0?'<span class="note">Memory: two boxes for the pair being compared.</span>':`<span class="mbox"><small>First</small>S${pa+1}</span><span class="mbox"><small>Second</small>S${pb+1}</span>`;
+  $('#dp-b-row').innerHTML=rolls.map((v,x)=>`<span class="mbox ${fk>=0&&(x===k||x===fk)?'dup':x===k?'hl':x<k?'done':''}" style="min-width:44px"><small>S${x+1}</small>${v}</span>`).join('');
   $('#dp-sheet').innerHTML=Array.from({length:R},(_,x)=>`<div class="${x+1===dupB?'dup':x+1===cur?'on':tick.has(x+1)?'tk':''}">${tick.has(x+1)?'✓':x+1}</div>`).join('');
   $('#dp-a-steps').textContent=sA;$('#dp-b-steps').textContent=sB;$('#dp-a-say').textContent=mA;$('#dp-b-say').textContent=mB};
  $('#dp-say').textContent='';draw();
  return(function*(){while(!dA||!dB){
-  if(!dA){sA++;const x=rolls[i],y=rolls[j];
-   if(x===y){dA=true;mA=`Step ${sA}: S${i+1} and S${j+1} both have roll number ${x}. Repeat found!`}
+  if(!dA){sA++;pa=i;pb=j;const x=rolls[i],y=rolls[j];
+   if(x===y){dA=true;fA=true;mA=`Step ${sA}: S${i+1} and S${j+1} both have roll number ${x}. Repeat found!`}
    else{mA=`Step ${sA}: compare S${i+1} (${x}) with S${j+1} (${y}). Different.`;let ni=i,nj=j+1;if(nj>=n){ni++;nj=ni+1}
     if(ni>=n-1){dA=true;mA+=` That was the last pair: no repeats.`}else{i=ni;j=nj}}}
   if(!dB){sB++;k++;const r=rolls[k];cur=r;
-   if(tick.has(r)){dB=true;dupB=r;mB=`Step ${sB}: S${k+1} has ${r}, and box ${r} is already ticked. Repeat found!`}
+   if(tick.has(r)){dB=true;dupB=r;fk=rolls.indexOf(r);mB=`Step ${sB}: S${k+1} has ${r}, and box ${r} is already ticked (by S${fk+1}). Repeat found!`}
    else{tick.add(r);mB=`Step ${sB}: S${k+1} has ${r}. Box ${r} is empty, so tick it.`;if(k===n-1){dB=true;cur=null;mB+=' Everyone checked: no repeats.'}}}
   draw();if(dA&&dB){$('#dp-say').textContent=`Compare every pair: ${sA} steps with 2 boxes. Tick sheet: ${sB} steps with 30 boxes. `+(sB<sA?'The tick sheet won by spending more memory.':sB>sA?'This time comparing pairs got lucky: the repeat was right at the start. Usually the tick sheet wins. Try a new class!':'A tie this time. Try a new class!');yield'end';return}yield}})()}
 const dpSim=Sim({make:dpMake,go:'#dp-go',step:'#dp-step',back:'#dp-back',reset:'#dp-re',speed:'#dp-speed',again:'New class'});
