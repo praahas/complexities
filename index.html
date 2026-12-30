@@ -52,13 +52,23 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 .dd>button[aria-expanded=true]::after{transform:translateY(-2px) rotate(180deg)}.dd.cur>button{background:var(--ink);color:var(--bg)}
 .dd .menu{position:absolute;top:calc(100% + 6px);left:0;min-width:250px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.2);z-index:20;display:grid;gap:2px}
 .dd .menu[hidden]{display:none}.dd:last-child .menu{left:auto;right:0}
-@media(max-width:700px){.navbar{position:relative}.dd{position:static}.dd .menu,.dd:last-child .menu{left:12px;right:12px;min-width:0}}
+.mobar,#mnav{display:none}
+@media(max-width:700px){.navbar .bar{display:none}
+ .mobar{display:flex;align-items:center;gap:12px;padding:6px 12px}
+ #hb{display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);flex:none}
+ #hb[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+ .hbi{display:grid;gap:4px;width:20px}.hbi i{display:block;height:2.5px;border-radius:2px;background:currentColor;transition:transform .2s,opacity .2s}
+ #hb[aria-expanded=true] .hbi i:nth-child(1){transform:translateY(6.5px) rotate(45deg)}#hb[aria-expanded=true] .hbi i:nth-child(2){opacity:0}#hb[aria-expanded=true] .hbi i:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+ #mcur{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #mnav:not([hidden]){display:block;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:2px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.22);max-height:calc(100vh - 64px);overflow-y:auto;padding:6px 12px 14px}
+ #mnav h4{margin:12px 4px 4px;font-size:15px;color:var(--soft)}#mnav h4.cur{color:var(--blue)}
+ #mnav a{display:block;font-size:17px;padding:10px 12px;border-radius:10px}}
 .navbar a{flex:none;color:var(--ink);text-decoration:none;font-weight:800;font-size:16px;line-height:1.5;padding:10px 12px;border-radius:10px}.navbar a:hover{background:var(--card)}.navbar a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .tab{display:none;min-height:70vh}.tab.on{display:block}
 .pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:1240px;margin:40px auto 0}.pager a{text-decoration:none}
 @media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
 </style>
-<nav class="navbar" aria-label="Lessons"><div class="bar" id="tabbar">
+<nav class="navbar" aria-label="Lessons"><div class="mobar"><button type="button" id="hb" aria-expanded="false" aria-controls="mnav"><span class="hbi" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button><span id="mcur"></span></div><div id="mnav" hidden></div><div class="bar" id="tabbar">
  <a href="#start" class="top">Start</a>
  <div class="dd"><button type="button" aria-expanded="false" aria-controls="dd0">Algorithms in action</button><div class="menu" id="dd0" hidden><a href="#loops">1 · Loops</a><a href="#sorting">2 · Sorting race</a><a href="#searching">3 · Searching race</a></div></div>
  <div class="dd"><button type="button" aria-expanded="false" aria-controls="dd1">Time complexity</button><div class="menu" id="dd1" hidden><a href="#growth">4 · How steps grow</a><a href="#bigo">5 · Big-O and Omega</a></div></div>
@@ -2096,7 +2106,16 @@ tabs.forEach((t,i)=>{const p=document.createElement('div');p.className='pager';
 function showTab(){let id=location.hash.slice(1);if(!ids.includes(id))id='start';
  tabs.forEach(t=>t.classList.toggle('on',t.id===id));$$('#tabbar a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  $$('.dd').forEach(d=>d.classList.toggle('cur',!!d.querySelector(`a[href="#${id}"]`)));ddClose();
+ $$('#mnav a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ $$('#mnav h4').forEach(h=>h.classList.toggle('cur',!!h.nextElementSibling.querySelector(`a[href="#${id}"]`)));
+ const cl=$(`#tabbar a[href="#${id}"]`);$('#mcur').textContent=cl?cl.textContent:'';hbClose();
  window.scrollTo(0,0);chart();boDraw()}
+$('#mnav').innerHTML='<div><a href="#start">Start</a></div>'+$$('.dd').map(d=>`<h4>${d.querySelector('button').innerHTML}</h4><div>${d.querySelector('.menu').innerHTML}</div>`).join('');
+$('#mnav h4').classList.add('first');
+function hbClose(){$('#mnav').hidden=true;$('#hb').setAttribute('aria-expanded','false')}
+$('#hb').addEventListener('click',e=>{e.stopPropagation();const o=$('#mnav').hidden;$('#mnav').hidden=!o;$('#hb').setAttribute('aria-expanded',o);if(o){const c=$('#mnav [aria-current]');if(c){c.scrollIntoView({block:'nearest'});c.focus({preventScroll:true})}}});
+document.addEventListener('click',e=>{if(!e.target.closest('#mnav')&&!e.target.closest('#hb'))hbClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mnav').hidden){hbClose();$('#hb').focus()}});
 function ddClose(){$$('.dd').forEach(d=>{d.querySelector('.menu').hidden=true;d.querySelector('button').setAttribute('aria-expanded','false')})}
 $$('.dd>button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const m=b.nextElementSibling,open=m.hidden;ddClose();if(open){m.hidden=false;b.setAttribute('aria-expanded','true');(m.querySelector('[aria-current]')||m.querySelector('a')).focus({preventScroll:true})}}));
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))ddClose()});
