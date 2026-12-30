@@ -21,7 +21,8 @@ button{font-weight:800;min-height:44px;padding:0 18px;border-radius:12px;border:
 button.go{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 select,input[type=number]{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 10px}
-input[type=range]{accent-color:var(--blue);height:44px;width:100%}
+input[type=range]{accent-color:var(--blue);height:44px;width:100%;margin:0;display:block}
+img,svg,canvas,video{max-width:100%}.say,.fb,.mq,.answer,.recipe,.res{overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin:18px 0}.ctl label{display:grid;gap:2px;font-weight:700;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-color:var(--line)}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .box{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:18px}section.alt .box{border-color:transparent}
@@ -38,21 +39,32 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 .hero h1{font-size:clamp(38px,5.4vw,58px)}.hero .lede{color:#dfe5ff}.hero h1 em{font-style:normal;color:var(--yel)}
 .hero .btn2{background:transparent;color:#fff;border-color:#fff}.hero .go{background:var(--yel);border-color:var(--yel);color:#161a2e}
 .race{background:var(--bg);color:var(--ink);border-radius:22px;padding:18px}
-.race .lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:10px}
+.race .lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin-top:10px}
 .g10{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
 .g10 div{aspect-ratio:1;border-radius:5px;background:var(--card);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--soft);transition:background .15s,opacity .2s}
 .g10 .seen{background:color-mix(in srgb,var(--red) 30%,var(--card));color:var(--ink)}.g10 .k{background:var(--red);color:#fff}
 .g10 .out{opacity:.18}.g10 .f{background:var(--yel);color:#161a2e;outline:3px solid var(--ink)}
 .count{font-family:Fredoka,sans-serif;font-size:30px;line-height:1}
 .navbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
-.navbar .scroll{display:flex;gap:4px;max-width:1240px;margin:auto;padding:6px 12px}
-.navbar a{flex:none;color:var(--ink);text-decoration:none;font-weight:800;padding:10px 12px;border-radius:10px}.navbar a:hover{background:var(--card)}.navbar a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.navbar .bar{display:flex;flex-wrap:wrap;gap:4px;max-width:1240px;margin:auto;padding:6px 12px;align-items:center}
+.dd{position:relative}.dd>button{font-weight:800;padding:0 12px;border-radius:10px;border:0;background:none;color:var(--ink);min-height:44px;white-space:nowrap}.dd>button:hover{background:var(--card)}
+.dd>button::after{content:'';display:inline-block;margin-left:8px;border:5px solid transparent;border-top-color:currentColor;transform:translateY(3px);transition:transform .15s}
+.dd>button[aria-expanded=true]::after{transform:translateY(-2px) rotate(180deg)}.dd.cur>button{background:var(--ink);color:var(--bg)}
+.dd .menu{position:absolute;top:calc(100% + 6px);left:0;min-width:250px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.2);z-index:20;display:grid;gap:2px}
+.dd .menu[hidden]{display:none}.dd:last-child .menu{left:auto;right:0}
+@media(max-width:700px){.navbar{position:relative}.dd{position:static}.dd .menu,.dd:last-child .menu{left:12px;right:12px;min-width:0}}
+.navbar a{flex:none;color:var(--ink);text-decoration:none;font-weight:800;font-size:16px;line-height:1.5;padding:10px 12px;border-radius:10px}.navbar a:hover{background:var(--card)}.navbar a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .tab{display:none;min-height:70vh}.tab.on{display:block}
 .pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:1240px;margin:40px auto 0}.pager a{text-decoration:none}
 @media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
 </style>
-<nav class="navbar" aria-label="Lessons"><div class="scroll" id="tabbar">
- <a href="#start">Start</a><a href="#loops">1 · Loops</a><a href="#sorting">2 · Sorting race</a><a href="#searching">3 · Searching race</a><a href="#growth">4 · How steps grow</a><a href="#bigo">5 · Big-O and Omega</a><a href="#memory">6 · Memory</a><a href="#bytes">7 · Memory in real life</a><a href="#inplace">8 · Space in action</a><a href="#tradeoff">9 · Time or space?</a><a href="#choose">10 · Choosing</a><a href="#puzzles">11 · Puzzles</a><a href="#cheat">Cheat sheet</a>
+<nav class="navbar" aria-label="Lessons"><div class="bar" id="tabbar">
+ <a href="#start" class="top">Start</a>
+ <div class="dd"><button type="button" aria-expanded="false" aria-controls="dd0">Algorithms in action</button><div class="menu" id="dd0" hidden><a href="#loops">1 · Loops</a><a href="#sorting">2 · Sorting race</a><a href="#searching">3 · Searching race</a></div></div>
+ <div class="dd"><button type="button" aria-expanded="false" aria-controls="dd1">Time complexity</button><div class="menu" id="dd1" hidden><a href="#growth">4 · How steps grow</a><a href="#bigo">5 · Big-O and Omega</a></div></div>
+ <div class="dd"><button type="button" aria-expanded="false" aria-controls="dd2">Space complexity</button><div class="menu" id="dd2" hidden><a href="#memory">6 · Memory</a><a href="#bytes">7 · Memory in real life</a><a href="#inplace">8 · Space in action</a><a href="#tradeoff">9 · Time or space?</a></div></div>
+ <div class="dd"><button type="button" aria-expanded="false" aria-controls="dd3">Work it out</button><div class="menu" id="dd3" hidden><a href="#workit">10 · Work it out</a><a href="#cprog">11 · The C program</a></div></div>
+ <div class="dd"><button type="button" aria-expanded="false" aria-controls="dd4">Practice &amp; review</button><div class="menu" id="dd4" hidden><a href="#choose">12 · Choosing</a><a href="#puzzles">13 · Puzzles</a><a href="#cheat">Cheat sheet</a></div></div>
 </div></nav>
 
 <header class="hero tab on" id="start">
@@ -118,7 +130,7 @@ section.alt .recipe{background:var(--bg)}
 </section>
 
 <style>
-.lanes3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.lanes3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
 .lane{background:var(--bg);border-radius:18px;padding:16px;border-top:8px solid var(--c)}
 .lane h3{color:var(--c);margin:0}
 .bars{height:190px;display:flex;align-items:flex-end;gap:2px;margin:12px 0;border-bottom:2px solid var(--line)}
@@ -149,7 +161,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 </section>
 
 <style>
-.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;margin:10px 0}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(34px,100%),1fr));gap:3px;margin:10px 0}
 .strip div,.strip button{min-height:34px;border-radius:6px;background:var(--card);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--soft);border:2px solid transparent;padding:0;transition:background .12s,opacity .2s}
 .strip button{cursor:pointer;color:var(--ink);background:var(--bg);border-color:var(--line)}.strip button.t{background:var(--yel);color:#161a2e;border-color:var(--ink)}
 .strip .seen{background:color-mix(in srgb,var(--c,var(--red)) 28%,var(--card));color:var(--ink)}
@@ -216,8 +228,8 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 </section>
 
 <style>
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:20px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:20px 0}
 .big3 .box{border-top:8px solid var(--c)}.sym{font-family:Fredoka,sans-serif;font-size:46px;line-height:1;color:var(--c);margin-bottom:8px}
 #bo-svg{width:100%;height:340px;display:block}
 .terms{display:flex;height:36px;border-radius:10px;overflow:hidden;margin:10px 0;background:var(--card)}.terms i{display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:13px;transition:width .2s;white-space:nowrap;overflow:hidden}
@@ -275,7 +287,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 </section>
 
 <style>
-.mem3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:18px}
+.mem3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;margin-top:18px}
 .cups{display:flex;gap:14px;justify-content:center;margin:16px 0;flex-wrap:wrap}
 .cup{width:90px;text-align:center;font-weight:800;font-size:14px}
 .cup div{height:80px;border:3px solid var(--ink);border-top:0;border-radius:0 0 18px 18px;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:34px;transition:background .25s}
@@ -333,12 +345,12 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:32px}
 .sheet .tk{background:color-mix(in srgb,var(--blue) 22%,var(--bg));color:var(--ink);border-color:var(--blue)}.sheet .on{border-color:var(--red);background:var(--red);color:#fff}.sheet .dup{background:var(--yel);color:#161a2e;border-color:var(--ink)}
 .pile{display:flex;flex-direction:column;gap:5px;min-height:70px;padding:8px;border:2px dashed var(--line);border-radius:12px;justify-content:flex-end}
 .sticky{background:var(--yel);color:#161a2e;border-radius:6px;padding:6px 10px;font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
-.unitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.unitgrid div{background:var(--card);border-radius:12px;padding:10px 12px}.unitgrid b{display:block;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;color:var(--blue)}
+.unitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:12px 0}.unitgrid div{background:var(--card);border-radius:12px;padding:10px 12px}.unitgrid b{display:block;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;color:var(--blue)}
 section.alt .unitgrid div{background:var(--bg)}
 .chbox{min-width:44px;padding:4px 6px;border-radius:8px;border:2px solid var(--ink);text-align:center;font-family:Fredoka,sans-serif;font-size:22px;line-height:1.1}.chbox small{display:block;font-family:Nunito,sans-serif;font-size:13px;font-weight:700;color:var(--soft)}.chbox.wide{border-color:var(--red)}
 .frames{position:relative;width:100%;aspect-ratio:16/9;border:2px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
 .frames div{position:absolute;left:0;top:0;border:2px solid var(--blue);aspect-ratio:16/9;font-size:13px;font-weight:800;color:var(--blue);padding:2px 5px;white-space:nowrap;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-end}.frames div.on{background:color-mix(in srgb,var(--yel) 55%,transparent);border-color:var(--ink);color:var(--ink)}
-.px{display:grid;grid-template-columns:repeat(6,44px);gap:3px}.px button{width:44px;height:44px;padding:0;border-radius:6px;border:2px solid transparent;min-height:0}.px button.sel{border-color:var(--ink);outline:3px solid var(--yel)}
+.px{display:grid;grid-template-columns:repeat(6,minmax(0,44px));gap:3px}.px button{width:100%;height:auto;aspect-ratio:1;padding:0;border-radius:6px;border:2px solid transparent;min-height:0}.px button.sel{border-color:var(--ink);outline:3px solid var(--yel)}
 </style>
 <section id="bytes" class="tab alt">
  <div class="wrap">
@@ -389,11 +401,11 @@ section.alt .unitgrid div{background:var(--bg)}
    </div>
   </div>
   <style>
-  .cm3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}
+  .cm3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin:14px 0}
   .cm3 figure{margin:0;background:var(--card);border-radius:14px;padding:10px;border-top:6px solid var(--c)}
   .cm3 canvas{width:100%;height:auto;display:block;border-radius:6px;cursor:crosshair;image-rendering:pixelated;touch-action:manipulation}
   .cm3 h4{margin:8px 0 2px;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;color:var(--c)}.cm3 p{margin:0;font-size:15px}
-  .cmv{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.cmv>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .cmv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}.cmv>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .cbar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) minmax(0,6em);gap:10px;align-items:center;margin:8px 0;font-weight:700;font-size:15px}
   .cbar .t{height:20px;background:var(--card);border-radius:10px;overflow:hidden}.cbar .t i{display:block;height:100%;border-radius:10px;transition:width .2s}.cbar b{text-align:right}
   @media(max-width:520px){.cbar{grid-template-columns:minmax(0,1fr) 5.5em}.cbar .t{grid-column:1/-1;grid-row:2}}
@@ -460,7 +472,7 @@ section.alt .unitgrid div{background:var(--bg)}
    <h3>Duplicate detector: a race between time and space</h3>
    <p>Ten students have roll numbers from 1 to 30. Has anyone got the same roll number as someone else? Two ways to find out run side by side.</p>
    <div class="chips" id="dp-mode" style="margin:6px 0 12px"><button data-m="dup" aria-pressed="true">There is a repeat</button><button data-m="none" aria-pressed="false">No repeats (worst case)</button></div>
-   <div class="lanes3" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+   <div class="lanes3" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
     <div class="lane" style="--c:var(--red);background:var(--card)"><h3>Compare every pair</h3><p class="note" style="margin:4px 0">Memory: just 2 boxes (which two students we are comparing).</p>
      <div class="line" id="dp-a-row"></div><div class="memrow" id="dp-a-mem" style="min-height:0"></div>
      <div class="meter"><span>Steps <b id="dp-a-steps">0</b></span><span>Memory boxes <b>2</b></span></div><div class="say" id="dp-a-say"></div></div>
@@ -491,14 +503,131 @@ section.alt .unitgrid div{background:var(--bg)}
 </section>
 
 <style>
-.helpers{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.wk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:16px}
+.wk-viz{position:sticky;top:70px}
+.wsteps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wsteps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.wsteps li.cur{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}.wsteps li.sp.cur{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+.wsteps li[hidden]{display:none}
+.wsteps .no{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:19px}.wsteps .sp .no{background:var(--red)}
+.wsteps .chipbox{display:inline-block;vertical-align:baseline;margin:2px 0;padding:1px 9px;border:2px solid var(--blue);border-radius:8px;background:color-mix(in srgb,var(--blue) 12%,var(--bg));font-weight:800;white-space:nowrap}
+.wsteps .sp .chipbox{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.wsteps h4{margin:0 0 4px;font-size:17px}.wsteps p{margin:0}.wsteps .tag{font-size:13px;font-weight:800;color:var(--soft)}
+.wsteps code,.wk-viz code{font-family:inherit;font-weight:800;background:var(--card);border-radius:6px;padding:1px 6px}
+.stair{display:grid;gap:3px;margin:8px 0}.stair div{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:14px;font-weight:700}
+.stair i{display:block;height:14px;border-radius:7px;background:var(--blue)}.stair b{text-align:right}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.chain span{font-weight:800}
+.check{background:var(--yel);color:#161a2e;border-radius:12px;padding:10px 14px;font-weight:700;margin-top:12px}
+.recipe2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}.recipe2 ol{margin:6px 0 0;padding-left:22px}.recipe2 li{margin:3px 0}
+@media(max-width:900px){.wk{grid-template-columns:1fr}.wk-viz{position:static}}
+</style>
+<section id="workit" class="tab alt">
+ <div class="wrap">
+  <h2>10. Work it out, step by step</h2>
+  <p class="lede">So far we have <b>watched</b> how fast algorithms grow. Now let’s <b>work out</b> their time and space complexity ourselves, using only counting and a little adding. The same recipe works for every algorithm.</p>
+  <div class="recipe2">
+   <div class="box" style="border-top:8px solid var(--blue)"><h3>Recipe for time complexity</h3><ol>
+    <li><b>Decide what n is</b>: usually the number of items.</li>
+    <li><b>Pick the basic step</b> to count: one check, or one comparison.</li>
+    <li><b>Find the loops</b> and how many times each one runs.</li>
+    <li><b>Count</b>: loops one after another <b>add</b>; a loop inside a loop <b>multiplies</b>.</li>
+    <li><b>Simplify</b>: keep the biggest part, drop constant numbers.</li>
+    <li><b>Check the worst and best cases</b>: that gives O and Ω.</li></ol></div>
+   <div class="box" style="border-top:8px solid var(--red)"><h3>Recipe for space complexity</h3><ol>
+    <li><b>List every extra box</b>: counters, spare boxes, copies, tick sheets, waiting notes.</li>
+    <li><b>Don’t count the input</b>: the list you were given doesn’t count.</li>
+    <li><b>Ask which boxes grow with n.</b> None grow: O(1). One per item: O(n). One per pair: O(n²).</li></ol></div>
+  </div>
+  <div class="ctl" style="margin-top:26px">
+   <div class="chips" id="wk-alg"><button data-a="linear" aria-pressed="true">Linear search</button><button data-a="binary" aria-pressed="false">Binary search</button><button data-a="jump" aria-pressed="false">Jump search</button><button data-a="bubble" aria-pressed="false">Bubble sort</button><button data-a="selection" aria-pressed="false">Selection sort</button><button data-a="insertion" aria-pressed="false">Insertion sort</button></div>
+   <label style="width:220px"><span>Try it with n = <b id="wk-nv">10</b></span><input type="range" id="wk-n" min="4" max="40" value="10"></label>
+  </div>
+  <div class="wk">
+   <div>
+    <div class="row" style="margin-bottom:12px"><button id="wk-back">Previous step</button><button class="go" id="wk-next">Next step</button><button id="wk-all">Show all steps</button><button id="wk-re">Start over</button><span id="wk-pos" style="font-weight:800"></span></div>
+    <ol class="wsteps" id="wk-steps"></ol>
+   </div>
+   <div class="wk-viz"><div class="box"><h3 id="wk-vt"></h3><div id="wk-viz"></div><div class="check" id="wk-check"></div></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:16px}
+.ccode{background:#161a2e;color:#e9ecf8;border-radius:14px;padding:12px 0;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto}
+.ccode div{display:flex;padding:0 14px 0 0;white-space:pre;border-left:5px solid transparent;transition:background .15s}
+.ccode div.on{background:rgba(255,210,63,.22);border-left-color:#ffd23f}
+.ccode .lno{flex:none;width:3em;text-align:right;padding-right:14px;color:#7e86a8;user-select:none}
+.ccode .kw{color:#ff9e7a;font-weight:700}.ccode .nm{color:#8fd3ff}
+#cp-step{background:var(--bg);border:2px solid var(--blue);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+#cp-step h4{margin:2px 0 6px;font-size:18px}#cp-step p{margin:0}#cp-step .tag{font-size:13px;font-weight:800;color:var(--soft)}
+#cp-step code,.cp code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;background:var(--card);border-radius:5px;padding:0 5px}
+.ctab{width:100%;border-collapse:collapse;background:var(--bg);border-radius:12px;overflow:hidden;margin-top:10px}.ctab th,.ctab td{padding:7px 10px;font-size:14px;text-align:left;border-bottom:1px solid var(--line)}
+.ctab th{background:var(--ink);color:var(--bg);font-family:Nunito,sans-serif;font-weight:800}.ctab tr.on td{background:color-mix(in srgb,var(--yel) 40%,var(--bg))}.ctab tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.tt{color:#16a37a}.ff{color:var(--red)}.ctab td:nth-child(3){min-width:12em}#tr-wrap .ctab td{vertical-align:top}.trsum{margin:6px 0;padding-left:20px}.trsum li{margin:3px 0}
+#cprog .box code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;background:var(--card);border-radius:5px;padding:0 5px}
+@media(max-width:960px){.cp{grid-template-columns:1fr}}
+@media(max-width:600px){.ccode{font-size:13px}.ccode .lno{width:2.4em;padding-right:10px}.ctab.stack tr{border-bottom:1px solid var(--line);padding:8px 10px}.ctab.stack td{border:0;padding:3px 0 3px 9.5em}.ctab.stack td::before{width:9em;margin-inline-start:-9.5em;font-weight:800;color:var(--soft)}.ctab.stack tr.on{background:color-mix(in srgb,var(--yel) 40%,var(--bg))}.ctab.stack tr.on td{background:none}.ctab.stack tr.tot td{border:0}.ctab.stack tr.tot{border-top:2px solid var(--ink)}
+ section{padding:40px 12px}.box{padding:14px}.lane{padding:12px}h3{font-size:20px}.pp{width:36px;height:46px;font-size:17px}
+ .ctl label[style*="width"]{width:100%!important}}
+</style>
+<section id="cprog" class="tab">
+ <div class="wrap">
+  <h2>11. The C program, line by line</h2>
+  <p class="lede">Here are all six algorithms written in C. To find the time complexity, count <b>how many times each line runs</b> on the worst-case input, add up the counts, and keep the biggest part. To find the space complexity, count the <b>variables</b> the function creates.</p>
+  <div class="ctl">
+   <div class="chips" id="cp-alg"><button data-a="linear" aria-pressed="true">Linear search</button><button data-a="binary" aria-pressed="false">Binary search</button><button data-a="jump" aria-pressed="false">Jump search</button><button data-a="bubble" aria-pressed="false">Bubble sort</button><button data-a="selection" aria-pressed="false">Selection sort</button><button data-a="insertion" aria-pressed="false">Insertion sort</button></div>
+   <label style="width:220px"><span>List size n = <b id="cp-nv">10</b></span><input type="range" id="cp-n" min="4" max="40" value="10"></label>
+  </div>
+  <div class="row"><button id="cp-back">Previous step</button><button class="go" id="cp-next">Next step</button><button id="cp-all">Show all steps</button><button id="cp-re">Start over</button><span id="cp-pos" style="font-weight:800"></span></div>
+  <div class="cp">
+   <div><div class="row" style="justify-content:flex-end;margin-bottom:6px"><button id="cp-copy">Copy code</button></div><div class="ccode" id="cp-code"></div></div>
+   <div><div id="cp-step"></div><div id="cp-table"></div><div id="cp-vars"></div><p class="note" id="cp-check" style="margin-top:8px"></p></div>
+  </div>
+
+  <h3 style="margin-top:36px;font-size:26px">Trace it: watch every line run</h3>
+  <p>Where do counts like <b>n + 1</b> come from? Run the program on a tiny list and count every line as it happens.</p>
+  <div class="two">
+   <div class="box">
+    <h3>How C runs a <code>for</code> loop</h3>
+    <p style="margin-bottom:8px"><code>for (int i = 0; i &lt; n; i++)</code> has three parts: <b>start</b> <code>i = 0</code> (once), <b>test</b> <code>i &lt; n</code>, and <b>update</b> <code>i++</code>. The order is:</p>
+    <p style="font-weight:800;margin-bottom:8px">start → test → body → update → test → body → update → … → test is false → leave</p>
+    <p style="margin:0">So the test runs <b>once every time round</b> (true), plus <b>one last time</b> (false) to stop. A <code>while</code> loop works the same way, but without the start and update parts.</p>
+   </div>
+   <div class="box">
+    <h3>Example: <code>i &lt; n</code> with n = 4</h3>
+    <div class="chain" style="margin:4px 0 10px">
+     <span class="mbox"><small>i = 0</small>0 &lt; 4 <b class="tt">true</b></span><span class="mbox"><small>i = 1</small>1 &lt; 4 <b class="tt">true</b></span><span class="mbox"><small>i = 2</small>2 &lt; 4 <b class="tt">true</b></span><span class="mbox"><small>i = 3</small>3 &lt; 4 <b class="tt">true</b></span><span class="mbox"><small>i = 4</small>4 &lt; 4 <b class="ff">false</b></span>
+    </div>
+    <p style="margin:0">4 true + 1 false = <b>5 tests = n + 1</b>. The body runs only on the 4 true tests, so it runs <b>n</b> times. One more thing: with <code>&amp;&amp;</code>, if the left side is false, C doesn’t check the right side. We still count the whole test as one check.</p>
+   </div>
+  </div>
+  <div class="ctl" style="margin-top:16px">
+   <div><div style="font-weight:700;font-size:14px;margin-bottom:4px">Trace with</div><div class="chips" id="tr-n"><button data-n="3" aria-pressed="false">n = 3</button><button data-n="4" aria-pressed="true">n = 4</button><button data-n="5" aria-pressed="false">n = 5</button></div></div>
+  </div>
+  <p class="note" style="margin:-6px 0 0">The trace uses the algorithm chosen at the top of this tab.</p>
+  <div class="cp">
+   <div class="wk-viz"><div class="ccode" id="tr-code"></div></div>
+   <div>
+    <p id="tr-input" style="font-weight:800;margin:0 0 8px"></p>
+    <div id="tr-wrap" style="max-height:430px;overflow:auto;border-radius:12px"><table class="ctab" style="margin:0"><thead id="tr-head"></thead><tbody id="tr-body"></tbody></table></div>
+    <div class="lbl">Times each line has run</div><div class="memrow" id="tr-tally" style="min-height:0"></div>
+    <div class="say" id="tr-say"></div>
+   </div>
+  </div>
+  <div class="ctl" style="margin:12px 0 0"><div class="row"><button class="go" id="tr-go">Run</button><button id="tr-back">Previous step</button><button id="tr-step">Next step</button><button id="tr-re">Restart</button></div><label style="width:150px">Speed<input type="range" id="tr-speed" min="1" max="5" value="3"></label></div>
+ </div>
+</section>
+
+<style>
+.helpers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px}
 .q{margin:14px 0}.q>div:first-child{font-weight:800;margin-bottom:6px}
 .answer .ml{display:block;margin-top:8px;padding-top:8px;border-top:2px solid rgba(22,26,46,.2);font-weight:700}
 .answer{background:var(--yel);color:#161a2e;border-radius:14px;padding:14px 16px;margin-top:14px}.answer b{font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;display:block}
 </style>
 <section id="choose" class="tab alt">
  <div class="wrap">
-  <h2>10. Choosing the right algorithm</h2>
+  <h2>12. Choosing the right algorithm</h2>
   <p class="lede">There's no “best” algorithm for everything. Ask four questions: <b>What does my data look like? How big is it? How often will I do this? How much memory do I have?</b> Answer them below and see what fits. Each answer tells you the time <b>and</b> the extra memory it needs.</p>
   <div class="helpers">
    <div class="box" id="hs">
@@ -531,23 +660,25 @@ section.alt .unitgrid div{background:var(--bg)}
 </section>
 
 <style>
-.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px}
 .pzl h3 span{color:var(--soft);font-size:16px;font-family:Nunito,sans-serif;font-weight:700}
 .rng{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:1px;margin:12px 0}.rng i{height:16px;background:var(--blue);border-radius:2px;transition:opacity .2s}.rng i.x{opacity:.12}
 .fb{font-weight:800;min-height:1.6em;margin:10px 0}
 .cards{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .cards button{width:52px;min-height:68px;padding:0;font-family:Fredoka,sans-serif;font-size:28px;border-radius:10px}
 .cards button.sel{background:var(--yel);color:#161a2e;border-color:var(--ink);transform:translateY(-6px)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin:12px 0}
 .tiles button{min-height:72px;text-align:left;padding:8px 12px;position:relative;font-size:15px;line-height:1.25}
 .tiles button small{display:block;font-weight:400;color:var(--soft)}
 .tiles button[data-o]::after{content:attr(data-o);position:absolute;top:6px;right:8px;background:var(--blue);color:#fff;border-radius:99px;width:26px;height:26px;display:grid;place-items:center;font-size:14px}
 .tiles button.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--bg))}.tiles button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg))}
-.pmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;margin:18px 0 22px}
+.pmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(165px,100%),1fr));gap:8px;margin:18px 0 22px}
 .pmenu button{text-align:left;padding:8px 12px;min-height:64px;border-color:var(--line);line-height:1.2;font-size:15px}
 .pmenu button small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
 .pmenu button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pmenu button[aria-pressed=true] small{color:inherit;opacity:.8}
 .pmenu button.solved small::after{content:' · solved ✓';color:var(--blue)}.pmenu button[aria-pressed=true].solved small::after{color:var(--yel)}
+.pzpick{display:none;font-weight:800;margin:14px 0 18px}.pzpick select{display:block;width:100%;margin-top:6px;font-weight:700}
+@media(max-width:600px){.pzpick{display:block}.pmenu{display:none}}
 .pzl{display:none;max-width:860px}.pzl.on{display:block}.mq{font-weight:800;font-size:18px;min-height:2.6em}
 .cards button.ok{background:var(--blue);border-color:var(--blue);color:#fff}
 .cards .gap{width:30px;min-height:68px;padding:0;font-size:20px;border-style:dashed;border-color:var(--soft)}
@@ -559,8 +690,9 @@ section.alt .unitgrid div{background:var(--bg)}
 </style>
 <section id="puzzles" class="tab">
  <div class="wrap">
-  <h2>11. Puzzles</h2>
+  <h2>13. Puzzles</h2>
   <p class="lede">37 puzzles, each one an algorithm or a complexity idea in disguise. Pick any tile. Most puzzles make up new questions every time you play.</p>
+  <label class="pzpick" for="pz-sel">Choose a puzzle<select id="pz-sel"></select></label>
   <div class="pmenu" id="pmenu"></div>
   <div id="pzs">
    <div class="box pzl" id="pz-guess" data-t="Guess my number" data-k="Binary search">
@@ -701,7 +833,7 @@ section.alt .unitgrid div{background:var(--bg)}
     <h3>Order the recipe <span>· Algorithms</span></h3>
     <p>The steps of an algorithm are jumbled up. Tap them in the right order, from first to last.</p>
     <p style="font-weight:800;font-size:18px" id="st-name"></p>
-    <div class="tiles" id="st-tiles" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+    <div class="tiles" id="st-tiles" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))"></div>
     <div class="row"><button id="st-again">Try this one again</button><button class="go" id="st-next">Next recipe</button><span id="st-score" style="font-weight:800"></span></div>
     <div class="fb" id="st-fb" aria-live="polite"></div>
    </div>
@@ -785,7 +917,7 @@ footer{padding:28px 16px;text-align:center;color:var(--soft);font-size:14px}
  <style>
  #cheat h3{font-size:26px;margin:36px 0 6px}#cheat h3:first-of-type{margin-top:18px}#cheat .lede{margin-bottom:6px}
  #cheat table{margin-top:10px}#cheat td b{font-family:Fredoka,sans-serif;font-weight:600}
- .cs2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:10px}
+ .cs2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-top:10px}
  .cs2 ol{margin:0;padding-left:22px}.cs2 li{margin:4px 0}
  </style>
  <div class="wrap">
@@ -1282,6 +1414,290 @@ function wpMake(){const n=+$('#wp-n').value,vals=Array.from({length:n},(_,i)=>i+
 const wpSim=Sim({make:wpMake,go:'#wp-go',step:'#wp-step',back:'#wp-back',reset:'#wp-re',speed:'#wp-speed'});
 chips($('#wp-mode'),b=>{wpMode=b.dataset.m;wpSim.reset()});$('#wp-n').oninput=()=>wpSim.reset();wpSim.reset();
 
+
+/* ---------- Work it out ---------- */
+const tri=n=>n*(n-1)/2,chainOf=n=>{const c=[n];let v=n;while(v>1){v=Math.floor(v/2);c.push(v)}return c};
+const cmpOf=(g,a)=>{let k=0;for(const e of g(a.slice()))if(e.c)k++;return k},rev=n=>Array.from({length:n},(_,i)=>n-i);
+const T=(t,b)=>({t,b,sp:0}),S=(t,b)=>({t,b,sp:1});
+const box3=l=>l.map(x=>`<span class="chipbox">${x}</span>`).join(' ');
+const WK={
+ linear:{nm:'Linear search',
+  steps:n=>[T('Decide what n is',`n is the number of items in the list. Here n = <code>${n}</code>.`),
+   T('Pick the basic step','We count one <b>check</b>: “is this box the number I want?”'),
+   T('Find the loops','There is <b>one loop</b>: “for each box, check it”. It runs at most once per box, so at most n times.'),
+   T('Count the worst case',`If the number is last, or not in the list at all, every box gets checked: <code>T(n) = n = ${n}</code> checks.`),
+   T('Count the best case','If the number is in the very first box, we stop after <code>1</code> check.'),
+   T('Write the answer','The worst case grows like n: <b>O(n)</b>. The best case is always 1 step: <b>Ω(1)</b>. Double the list and the worst case doubles.'),
+   S('List the extra boxes',`Just one: ${box3(['position'])}, the box we are looking at. The list and the number we want were given to us, so they don’t count.`),
+   S('Does anything grow with n?',`No. With ${n} items or 10 lakh items, it is still 1 box.`),
+   S('Write the space answer','<b>O(1)</b> extra space.')],
+  viz:n=>`<p style="margin:0">Worst case: every box is checked once.</p><div class="strip" style="--c:var(--red)">${Array.from({length:n},(_,i)=>`<div class="seen">${i+1}</div>`).join('')}</div>`,
+  formula:n=>n,label:'checks',sim:n=>bnd('linear',n).hi,simWhat:'searching for a number that is not in the list'},
+ binary:{nm:'Binary search',
+  steps:n=>{const c=chainOf(n);return[T('Decide what n is',`n is the number of items in the sorted list. Here n = <code>${n}</code>.`),
+   T('Pick the basic step','We count one <b>check</b> of the middle box.'),
+   T('Find the loop','One loop: “check the middle, then throw away the half that can’t contain the number”. Each time round, the part that is left is cut in half.'),
+   T('Count the halvings',`In the worst case the part left shrinks like this: <code>${c.join(' → ')}</code>. That is <code>${c.length}</code> checks, one for each size in the chain.`),
+   T('Turn it into a formula',`The number of checks is how many times you can halve n before reaching 1, plus 1. Mathematicians call “how many halvings” <b>log₂ n</b>. For n = ${n}: about ${Math.log2(n).toFixed(1)} halvings, plus 1.`),
+   T('Count the best case','If the number is exactly in the middle, the very first check finds it: <code>1</code> check.'),
+   T('Write the answer','Worst case <b>O(log n)</b>, best case <b>Ω(1)</b>. Doubling n adds just one more check.'),
+   S('List the extra boxes',`Three: ${box3(['left','right','middle'])}, to mark the part that is still left.`),
+   S('Does anything grow with n?','No. Even for 10 lakh items it is still 3 boxes.'),
+   S('Write the space answer','<b>O(1)</b> extra space. (If instead each half is handed to a helper who waits, like the waiting pile in tab 9, the pile adds about log n notes, so that version needs O(log n) space.)')]},
+  viz:n=>`<p style="margin:0">Worst-case sizes of the part that is left:</p><div class="chain">${chainOf(n).map((v,i)=>`${i?'<span>→</span>':''}<span class="mbox">${v}</span>`).join('')}</div>`,
+  formula:n=>Math.floor(Math.log2(n))+1,label:'checks',sim:n=>bnd('binary',n).hi,simWhat:'trying every possible number, in the list and not in it'},
+ jump:{nm:'Jump search',
+  steps:n=>{const s=Math.floor(Math.sqrt(n)),j=Math.floor(n/s);return[T('Decide what n is',`n is the number of items in the sorted list. Here n = <code>${n}</code>, and the jump size is s = √n ≈ <code>${s}</code>.`),
+   T('Pick the basic step','We count one <b>check</b> of a box.'),
+   T('Find the loops','There are <b>two loops, one after the other</b>: first jump ahead s boxes at a time; then walk back through one block, one box at a time.'),
+   T('Count each loop',`Jumping: at most n ÷ s jumps (rounded down) = <code>${j}</code>. Walking back through one block: at most s − 1 = <code>${s-1}</code> steps.`),
+   T('Add them up',`Loops one after another <b>add</b>: n ÷ s + (s − 1) = ${j} + ${s-1} = <code>${j+s-1}</code> checks.`),
+   T('Why s = √n?','A big jump means few jumps but a long walk back; a small jump means a short walk but many jumps. Choosing s = √n balances them: √n jumps + √n steps ≈ <b>2√n</b>. (Puzzle 9 lets you test this.)'),
+   T('Write the answer','2√n, with the constant 2 dropped: <b>O(√n)</b>. Best case: the first jump lands on it, <b>Ω(1)</b>.'),
+   S('List the extra boxes',`Two: ${box3(['position','block start'])}.`),
+   S('Does anything grow with n?','No, it is always 2 boxes.'),
+   S('Write the space answer','<b>O(1)</b> extra space.')]},
+  viz:n=>{const s=Math.floor(Math.sqrt(n));return`<p style="margin:0">Blue boxes are where the jumps land (every ${s}th box).</p><div class="strip" style="--c:var(--blue)">${Array.from({length:n},(_,i)=>`<div class="${(i+1)%s===0?'k':''}">${i+1}</div>`).join('')}</div>`},
+  formula:n=>{const s=Math.floor(Math.sqrt(n));return Math.floor(n/s)+s-1},label:'checks',sim:n=>bnd('jump',n).hi,simWhat:'trying every possible number, in the list and not in it'},
+ bubble:{nm:'Bubble sort',
+  steps:n=>[T('Decide what n is',`n is the number of items to sort. Here n = <code>${n}</code>.`),
+   T('Pick the basic step','We count one <b>comparison</b> of two neighbours. (A swap may follow it, but there can never be more swaps than comparisons.)'),
+   T('Find the loops','A <b>loop inside a loop</b>. The outer loop makes passes. The inner loop walks along comparing neighbours. After each pass the biggest item is in its place, so each pass is one comparison shorter.'),
+   T('Count the worst case',`On a backwards list it needs every pass: <code>${n-1} + ${n-2} + … + 2 + 1</code> comparisons (see the staircase).`),
+   T('Add up the staircase',`Pair the first and last numbers: (${n-1} + 1), (${n-2} + 2), … Each pair makes n = ${n}, and there are (n − 1) ÷ 2 pairs. Total = <code>n × (n − 1) ÷ 2 = ${tri(n)}</code>.`),
+   T('Simplify',`n × (n − 1) ÷ 2 = n²/2 − n/2. Keep the biggest part, n²/2, then drop the constant ½: <b>O(n²)</b>. Double n and the work goes up about 4 times.`),
+   T('Count the best case',`On an already-sorted list, the first pass makes n − 1 = ${n-1} comparisons, does no swaps, and bubble sort stops: <b>Ω(n)</b>.`),
+   S('List the extra boxes',`Four: ${box3(['spare (for swaps)','pass number','position','any swaps?'])}`),
+   S('Does anything grow with n?','No. The items are swapped <b>inside the same list</b> (in place), so it is 4 boxes for any n.'),
+   S('Write the space answer','<b>O(1)</b> extra space.')],
+  viz:n=>stairViz(n,p=>`Pass ${p}`,p=>n-p),formula:tri,label:'comparisons',sim:n=>cmpOf(bubble,rev(n)),simWhat:'sorting a backwards list'},
+ selection:{nm:'Selection sort',
+  steps:n=>[T('Decide what n is',`n is the number of items to sort. Here n = <code>${n}</code>.`),
+   T('Pick the basic step','We count one <b>comparison</b>: “is this item smaller than the smallest found so far?”'),
+   T('Find the loops','A <b>loop inside a loop</b>. The outer loop picks the next position to fill. The inner loop looks through all the unsorted items to find the smallest.'),
+   T('Count the comparisons',`Filling position 1 looks at ${n-1} items, position 2 looks at ${n-2}, and so on: <code>${n-1} + ${n-2} + … + 1</code>.`),
+   T('Add up the staircase',`The same staircase as bubble sort: <code>n × (n − 1) ÷ 2 = ${tri(n)}</code> comparisons.`),
+   T('Is there a lucky case?','No! The inner loop always looks at every unsorted item, even if the list is already sorted. So the best case is the same as the worst: <b>Θ(n²)</b>.'),
+   T('Count the swaps too',`At most one swap per position: at most n − 1 = <code>${n-1}</code> swaps. That is why selection sort suits heavy objects.`),
+   S('List the extra boxes',`Four: ${box3(['spare (for swaps)','position to fill','smallest so far','position being checked'])}`),
+   S('Does anything grow with n?','No. It swaps inside the same list (in place).'),
+   S('Write the space answer','<b>O(1)</b> extra space.')],
+  viz:n=>stairViz(n,p=>`Position ${p}`,p=>n-p),formula:tri,label:'comparisons',sim:n=>cmpOf(selection,rev(n)),simWhat:'sorting any list (it is always the same)'},
+ insertion:{nm:'Insertion sort',
+  steps:n=>[T('Decide what n is',`n is the number of cards to sort. Here n = <code>${n}</code>.`),
+   T('Pick the basic step','We count one <b>comparison</b> of the card in your hand with the card on its left.'),
+   T('Find the loops','A <b>loop inside a loop</b>. The outer loop picks up cards 2, 3, …, n. The inner loop slides the card left while the card on its left is bigger.'),
+   T('Count the worst case',`On a backwards list, every card slides all the way: card 2 makes 1 comparison, card 3 makes 2, …, card ${n} makes ${n-1}. Total: <code>1 + 2 + … + ${n-1}</code>.`),
+   T('Add up the staircase',`Same staircase again: <code>n × (n − 1) ÷ 2 = ${tri(n)}</code>, so the worst case is <b>O(n²)</b>.`),
+   T('Count the best case',`On a sorted list, each card is compared once and stays where it is: n − 1 = <code>${n-1}</code> comparisons: <b>Ω(n)</b>. An almost-sorted list is close to this best case, which is why insertion sort is great there.`),
+   S('List the extra boxes',`Three: ${box3(['card in your hand (spare)','its position','next card to pick'])}`),
+   S('Does anything grow with n?','No. Cards slide around inside the same hand (in place).'),
+   S('Write the space answer','<b>O(1)</b> extra space.')],
+  viz:n=>stairViz(n,p=>`Card ${p+1}`,p=>p),formula:tri,label:'comparisons',sim:n=>cmpOf(insertion,rev(n)),simWhat:'sorting a backwards list'}};
+function stairViz(n,lab,len){let h='<p style="margin:0">The staircase of comparisons in the worst case:</p><div class="stair">';for(let p=1;p<n;p++){const v=len(p);h+=`<div><span>${lab(p)}</span><i style="width:${v/(n-1)*100}%"></i><b>${v}</b></div>`}
+ return h+`</div><p style="margin:0;font-weight:800">Total = ${tri(n)}</p>`}
+let wkA='linear',wkI=0;
+const wkN=()=>+$('#wk-n').value;
+function wkDraw(){const A=WK[wkA],n=wkN(),st=A.steps(n);wkI=Math.max(0,Math.min(wkI,st.length-1));$('#wk-nv').textContent=n;
+ const firstSp=st.findIndex(x=>x.sp);let ti=0,si=0;
+ $('#wk-steps').innerHTML=st.map((x,i)=>{const num=x.sp?++si:++ti;return`<li class="${x.sp?'sp ':''}${i===wkI?'cur':''}" ${i>wkI?'hidden':''}><span class="no">${num}</span><div><span class="tag">${x.sp?'Space':'Time'} · step ${num}</span><h4>${x.t}</h4><p>${x.b}</p></div></li>`}).join('');
+ $('#wk-pos').textContent=`Step ${wkI+1} of ${st.length}`;$('#wk-back').disabled=!wkI;$('#wk-next').disabled=wkI===st.length-1;
+ $('#wk-vt').textContent=`${A.nm} with n = ${n}`;$('#wk-viz').innerHTML=A.viz(n);
+ const f=A.formula(n),sm=A.sim(n);$('#wk-check').textContent=`Check: our working says ${f} ${A.label} in the worst case. The page's simulator counted ${sm} when ${A.simWhat}. ${f===sm?'They match!':''}`;
+ const cur=$('#wk-steps .cur');if(cur&&wkI>0)cur.scrollIntoView({block:'nearest'})}
+chips($('#wk-alg'),b=>{wkA=b.dataset.a;wkI=0;wkDraw()});
+$('#wk-n').oninput=wkDraw;$('#wk-next').onclick=()=>{wkI++;wkDraw()};$('#wk-back').onclick=()=>{wkI--;wkDraw()};
+$('#wk-all').onclick=()=>{wkI=99;wkDraw()};$('#wk-re').onclick=()=>{wkI=0;wkDraw()};wkDraw();
+
+
+/* ---------- The C program ---------- */
+const CP={
+ linear:{nm:'Linear search',
+  code:['int linear_search(int a[], int n, int key) {','    for (int i = 0; i < n; i++) {','        if (a[i] == key)','            return i;','    }','    return -1;','}'],
+  what:'It checks the boxes a[0], a[1], a[2] … one by one and returns the position of key, or −1 if key is not there.',
+  worst:'a key that is not in the list, so every box has to be checked.',
+  run:(n,inc)=>{const a=Array.from({length:n},(_,i)=>2*i),key=-1;for(let i=0;;i++){inc(2);if(!(i<n))break;inc(3);if(a[i]===key){inc(4);return}}inc(6)},
+  V:n=>({}),
+  rows:[[[2],'n + 1',(n)=>n+1,'The test i < n is checked once for each box (n times), plus one last time when it fails and the loop stops.'],
+   [[3],'n',(n)=>n,'Runs once for every box, because the key is never found.'],
+   [[4],'0',()=>0,'Never runs: the key is not in the list.'],
+   [[6],'1',()=>1,'Runs once, after the loop has finished.']],
+  total:['2n + 2',n=>2*n+2],big:'2n + 2: the biggest part is 2n. Drop the constant 2 and the + 2, and we get <b>O(n)</b>.',
+  best:['key is in a[0]','lines 2, 3 and 4 run once each: 3 steps, whatever n is','Ω(1)'],
+  vars:[[2,'i','loop counter']],extra:'the list a[] is not copied: C passes a pointer (an address) to the original list. n and key are single numbers that were given to us.'},
+ binary:{nm:'Binary search',
+  code:['int binary_search(int a[], int n, int key) {','    int low = 0, high = n - 1;','    while (low <= high) {','        int mid = (low + high) / 2;','        if (a[mid] == key)','            return mid;','        else if (a[mid] < key)','            low = mid + 1;','        else','            high = mid - 1;','    }','    return -1;','}'],
+  what:'The list must be sorted. It looks at the middle box a[mid] and throws away the half that cannot hold key, until key is found or nothing is left.',
+  worst:'a key that is bigger than every item. Each time, the right half is kept, until nothing is left.',
+  run:(n,inc)=>{const a=Array.from({length:n},(_,i)=>2*i),key=2*n+5;inc(2);let lo=0,hi=n-1;while(true){inc(3);if(!(lo<=hi))break;inc(4);const m=(lo+hi)>>1;inc(5);if(a[m]===key){inc(6);return}inc(7);if(a[m]<key){inc(8);lo=m+1}else{inc(10);hi=m-1}}inc(12)},
+  V:n=>({k:Math.floor(Math.log2(n))+1}),
+  rows:[[[2],'1',()=>1,'Runs once at the start.'],
+   [[3],'k + 1',(n,v)=>v.k+1,'Let k be the number of times the loop body runs. The test runs k times, plus once more when it fails. Because the part left halves each time, k = ⌊log₂ n⌋ + 1.'],
+   [[4],'k',(n,v)=>v.k,'Once per time round the loop.'],
+   [[5],'k',(n,v)=>v.k,'Once per time round the loop.'],
+   [[6],'0',()=>0,'Never runs: key is not in the list.'],
+   [[7],'k',(n,v)=>v.k,'Checked every time, because line 5 is never true.'],
+   [[8],'k',(n,v)=>v.k,'key is bigger than everything, so we always move to the right half.'],
+   [[10],'0',()=>0,'Never runs for this input.'],
+   [[12],'1',()=>1,'Runs once at the end.']],
+  total:['5k + 3, where k = ⌊log₂ n⌋ + 1',(n,v)=>5*v.k+3],big:'5k + 3, and k grows like log₂ n. Drop the 5 and the + 3: <b>O(log n)</b>. Doubling n adds only 1 to k, so only 5 more steps.',
+  best:['key is exactly in the middle','lines 2, 3, 4, 5 and 6 run once each: 5 steps, whatever n is','Ω(1)'],
+  vars:[[2,'low','left end of the part left'],[2,'high','right end of the part left'],[4,'mid','middle position']],extra:'the sorted list is not copied, only pointed to.'},
+ jump:{nm:'Jump search',
+  code:['int jump_search(int a[], int n, int key) {','    int step = (int) sqrt(n);','    int prev = 0, curr = step;','    while (curr < n && a[curr - 1] < key) {','        prev = curr;','        curr = curr + step;','    }','    if (curr > n) curr = n;','    for (int i = prev; i < curr; i++) {','        if (a[i] == key)','            return i;','    }','    return -1;','}'],
+  what:'The list must be sorted. It jumps ahead step = √n boxes at a time while the end of the block is still smaller than key, then walks through that one block box by box. (sqrt comes from math.h.)',
+  worst:'a key that is bigger than every item, so every jump is made and then the last block is walked.',
+  run:(n,inc)=>{const a=Array.from({length:n},(_,i)=>2*i),key=2*n+5;inc(2);const s=Math.floor(Math.sqrt(n));inc(3);let prev=0,cur=s;while(true){inc(4);if(!(cur<n&&a[cur-1]<key))break;inc(5);prev=cur;inc(6);cur+=s}inc(8);if(cur>n)cur=n;for(let i=prev;;i++){inc(9);if(!(i<cur))break;inc(10);if(a[i]===key){inc(11);return}}inc(13)},
+  V:n=>{const s=Math.floor(Math.sqrt(n)),J=Math.ceil(n/s)-1;return{s,J,W:n-J*s}},
+  rows:[[[2],'1',()=>1,'Runs once.'],[[3],'1',()=>1,'Runs once.'],
+   [[4],'J + 1',(n,v)=>v.J+1,'Let J be the number of jumps. The test runs once per jump, plus once more when it stops. J is at most about n ÷ step = √n.'],
+   [[5],'J',(n,v)=>v.J,'Once per jump.'],[[6],'J',(n,v)=>v.J,'Once per jump.'],
+   [[8],'1',()=>1,'Runs once.'],
+   [[9],'W + 1',(n,v)=>v.W+1,'Let W be the number of boxes walked through in the last block. The test runs W times, plus once to stop. W is at most step = √n.'],
+   [[10],'W',(n,v)=>v.W,'Once per box walked.'],[[11],'0',()=>0,'Never runs: key is not there.'],[[13],'1',()=>1,'Runs once at the end.']],
+  total:['3J + 2W + 6',(n,v)=>3*v.J+2*v.W+6],big:'J is at most about √n and W is at most √n, so T(n) is at most about 5√n + 6. Drop the 5 and the + 6: <b>O(√n)</b>.',
+  best:['key is in a[0]','the loop test fails at once, then lines 8, 9, 10 and 11 run once: 7 steps','Ω(1)'],
+  vars:[[2,'step','jump size'],[3,'prev','start of the block'],[3,'curr','end of the block'],[9,'i','position in the block']],extra:'the list is not copied, only pointed to.'},
+ bubble:{nm:'Bubble sort',
+  code:['void bubble_sort(int a[], int n) {','    for (int i = 0; i < n - 1; i++) {','        int swapped = 0;','        for (int j = 0; j < n - 1 - i; j++) {','            if (a[j] > a[j + 1]) {','                int temp = a[j];','                a[j] = a[j + 1];','                a[j + 1] = temp;','                swapped = 1;','            }','        }','        if (swapped == 0) break;','    }','}'],
+  what:'Each pass i walks along comparing neighbours a[j] and a[j+1] and swaps them if they are in the wrong order. If a whole pass makes no swap, the list is sorted and it stops early.',
+  worst:'a backwards list, like 10, 9, 8, … 1. Every comparison leads to a swap, and no pass can stop early.',
+  run:(n,inc)=>{const a=Array.from({length:n},(_,i)=>n-i);for(let i=0;;i++){inc(2);if(!(i<n-1))break;inc(3);let sw=0;for(let j=0;;j++){inc(4);if(!(j<n-1-i))break;inc(5);if(a[j]>a[j+1]){inc(6);const t=a[j];inc(7);a[j]=a[j+1];inc(8);a[j+1]=t;inc(9);sw=1}}inc(12);if(!sw)break}},
+  V:n=>({}),
+  rows:[[[2],'n',n=>n,'The outer test runs for i = 0, 1, … n − 2 (that is n − 1 passes), plus once more to stop: n times.'],
+   [[3],'n − 1',n=>n-1,'Once per pass.'],
+   [[4],'n(n − 1)/2 + (n − 1)',n=>tri(n)+n-1,'Pass i compares n − 1 − i pairs, so the test runs n − 1 − i times plus once to stop. Adding all passes: (n − 1) + (n − 2) + … + 1 = n(n − 1)/2, plus one stop-test per pass, n − 1.'],
+   [[5],'n(n − 1)/2',n=>tri(n),'One comparison per pair, in every pass: (n − 1) + (n − 2) + … + 1.'],
+   [[6,7,8,9],'n(n − 1)/2 each',n=>tri(n),'On a backwards list every comparison finds the pair in the wrong order, so each of these 4 swap lines runs every time.'],
+   [[12],'n − 1',n=>n-1,'Once at the end of every pass. swapped is always 1, so it never breaks early.']],
+  total:['3n² + n − 3',n=>3*n*n+n-3],big:'3n² + n − 3: the biggest part is 3n². Drop the 3 and the smaller parts: <b>O(n²)</b>.',
+  best:['the list is already sorted','one pass runs: line 2 once, line 3 once, line 4 n times, line 5 n − 1 times, no swaps, then line 12 breaks: 2n + 2 steps','Ω(n)'],
+  vars:[[2,'i','pass number'],[3,'swapped','any swaps this pass?'],[4,'j','position in the pass'],[6,'temp','spare box for swapping']],extra:'the list is sorted in place: C changes the caller’s own list through a pointer, so no copy is made.'},
+ selection:{nm:'Selection sort',
+  code:['void selection_sort(int a[], int n) {','    for (int i = 0; i < n - 1; i++) {','        int min = i;','        for (int j = i + 1; j < n; j++) {','            if (a[j] < a[min])','                min = j;','        }','        if (min != i) {','            int temp = a[i];','            a[i] = a[min];','            a[min] = temp;','        }','    }','}'],
+  what:'For each position i, the inner loop finds the position min of the smallest item that is left, then swaps it into position i.',
+  worst:'a backwards list. (For selection sort the comparisons are the same for every list; only lines 6 and 9–11 change.)',
+  run:(n,inc)=>{const a=Array.from({length:n},(_,i)=>n-i);for(let i=0;;i++){inc(2);if(!(i<n-1))break;inc(3);let m=i;for(let j=i+1;;j++){inc(4);if(!(j<n))break;inc(5);if(a[j]<a[m]){inc(6);m=j}}inc(8);if(m!==i){inc(9);const t=a[i];inc(10);a[i]=a[m];inc(11);a[m]=t}}},
+  V:(n,c)=>({M:c[6]||0,S:c[9]||0}),
+  rows:[[[2],'n',n=>n,'n − 1 positions to fill, plus one test to stop.'],
+   [[3],'n − 1',n=>n-1,'Once per position.'],
+   [[4],'n(n − 1)/2 + (n − 1)',n=>tri(n)+n-1,'For position i the inner test runs n − 1 − i times, plus once to stop. Adding them: n(n − 1)/2 + (n − 1).'],
+   [[5],'n(n − 1)/2',n=>tri(n),'Every unsorted item is compared, every time: (n − 1) + (n − 2) + … + 1. This never changes, whatever the list looks like.'],
+   [[6],'M',(n,v)=>v.M,'M = how many times a new smallest is found. It depends on the list (here we counted it), but it can never be more than n(n − 1)/2.'],
+   [[8],'n − 1',n=>n-1,'Once per position.'],
+   [[9,10,11],'S each',(n,v)=>v.S,'S = the number of swaps. At most one per position, so S is at most n − 1.']],
+  total:['n² + 3n − 3 + M + 3S',(n,v)=>n*n+3*n-3+v.M+3*v.S],big:'M and S can only add to n² + 3n − 3, never take away. And M ≤ n(n − 1)/2, S ≤ n − 1, so T(n) is always between about n² and 1.5n². Floor and ceiling are both n²: <b>Θ(n²)</b>.',
+  best:['the list is already sorted','M = 0 and S = 0, but lines 2–5 and 8 still run: n² + 3n − 3 steps','Ω(n²), so Θ(n²)'],
+  vars:[[2,'i','position to fill'],[3,'min','position of the smallest'],[4,'j','position being checked'],[9,'temp','spare box for swapping']],extra:'the list is sorted in place through a pointer, so no copy is made.'},
+ insertion:{nm:'Insertion sort',
+  code:['void insertion_sort(int a[], int n) {','    for (int i = 1; i < n; i++) {','        int key = a[i];','        int j = i - 1;','        while (j >= 0 && a[j] > key) {','            a[j + 1] = a[j];','            j = j - 1;','        }','        a[j + 1] = key;','    }','}'],
+  what:'It picks up a[i] (the key), shifts every bigger item one place to the right, and drops the key into the gap, like sorting cards in your hand.',
+  worst:'a backwards list. Every key is smaller than everything before it, so it shifts all the way to the start.',
+  run:(n,inc)=>{const a=Array.from({length:n},(_,i)=>n-i);for(let i=1;;i++){inc(2);if(!(i<n))break;inc(3);const k=a[i];inc(4);let j=i-1;while(true){inc(5);if(!(j>=0&&a[j]>k))break;inc(6);a[j+1]=a[j];inc(7);j--}inc(9);a[j+1]=k}},
+  V:n=>({}),
+  rows:[[[2],'n',n=>n,'For i = 1 … n − 1 (n − 1 cards), plus once to stop.'],
+   [[3],'n − 1',n=>n-1,'Once per card.'],[[4],'n − 1',n=>n-1,'Once per card.'],
+   [[5],'n(n − 1)/2 + (n − 1)',n=>tri(n)+n-1,'Card i shifts past all i cards before it, so the test is true i times, then false once. Adding i = 1 … n − 1: n(n − 1)/2, plus n − 1 stop-tests.'],
+   [[6],'n(n − 1)/2',n=>tri(n),'One shift each time the test is true.'],[[7],'n(n − 1)/2',n=>tri(n),'One step left each time the test is true.'],
+   [[9],'n − 1',n=>n-1,'Once per card, to drop it into its gap.']],
+  total:['3n(n − 1)/2 + 5n − 4',n=>3*tri(n)+5*n-4],big:'3n(n − 1)/2 = 1.5n² − 1.5n. The biggest part is 1.5n². Drop the constant and smaller parts: <b>O(n²)</b>.',
+  best:['the list is already sorted','line 5 is checked once per card and is false at once, so lines 6 and 7 never run: 5n − 4 steps','Ω(n)'],
+  vars:[[2,'i','which card'],[3,'key','the card in your hand'],[4,'j','where it is sliding']],extra:'the list is sorted in place through a pointer, so no copy is made.'}};
+const KW=/\b(int|void|for|while|if|else|return|break)\b/g;
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hlC=t=>esc(t).replace(KW,'<span class="kw">$1</span>').replace(/\b(\d+)\b/g,'<span class="nm">$1</span>');
+let cpA='linear',cpI=0;
+const cpN=()=>+$('#cp-n').value;
+function cpCount(A,n){const c={};A.run(n,l=>c[l]=(c[l]||0)+1);return c}
+function cpSteps(A,n,c,v){const st=[];
+ st.push({t:'Read the program',hl:[],b:`${A.what} Here <b>n</b> is the number of items in the list; we’ll use n = ${n}.`,rows:0});
+ st.push({t:'Choose the input: the worst case',hl:[],b:`Big-O is about the worst case, so we imagine ${A.worst} We will count <b>how many times each line runs</b>. For a <code>for</code> or <code>while</code> line, we count how many times its test is checked.`,rows:0});
+ A.rows.forEach((r,i)=>st.push({t:`Line${r[0].length>1?'s':''} ${r[0].join(', ')}: ${r[1]}`,hl:r[0],b:`${r[3]} For n = ${n}: <b>${r[2](n,v)}</b>${r[0].length>1?' each':''}.`,rows:i+1}));
+ const tot=A.total[1](n,v);
+ st.push({t:'Add up every row',hl:A.rows.flatMap(r=>r[0]),b:`T(n) = <b>${A.total[0]}</b>. For n = ${n}: T(${n}) = <b>${fmt(tot)}</b> steps.`,rows:A.rows.length,tot:1});
+ st.push({t:'Keep the biggest part, drop the constants',hl:[],b:A.big,rows:A.rows.length,tot:1});
+ st.push({t:'The best case',hl:[],b:`If ${A.best[0]}: ${A.best[1]}. So the best case is <b>${A.best[2]}</b>.`,rows:A.rows.length,tot:1});
+ st.push({t:'Space: list the extra variables',hl:[...new Set(A.vars.map(x=>x[0]))],b:`Every variable the function creates is one box. In C an <code>int</code> takes 4 bytes on most computers. Don’t count the input: ${A.extra}`,rows:A.rows.length,tot:1,vars:1});
+ st.push({t:'Space: does anything grow with n?',hl:[],b:`No. There are ${A.vars.length} int variable${A.vars.length>1?'s':''} = <b>${A.vars.length*4} bytes</b>, whether n is ${n} or 10 lakh. No array is created, so the extra space is <b>O(1)</b>.`,rows:A.rows.length,tot:1,vars:1});
+ return st}
+function cpDraw(){const A=CP[cpA],n=cpN(),c=cpCount(A,n),v=A.V(n,c),st=cpSteps(A,n,c,v);cpI=Math.max(0,Math.min(cpI,st.length-1));const S=st[cpI];$('#cp-nv').textContent=n;
+ $('#cp-code').innerHTML=A.code.map((t,i)=>`<div class="${S.hl.includes(i+1)?'on':''}"><span class="lno">${i+1}</span><span>${hlC(t)||' '}</span></div>`).join('');
+ $('#cp-pos').textContent=`Step ${cpI+1} of ${st.length}`;$('#cp-back').disabled=!cpI;$('#cp-next').disabled=cpI===st.length-1;
+ $('#cp-step').innerHTML=`<div class="tag">Step ${cpI+1}</div><h4>${S.t}</h4><p>${S.b}</p>`;
+ const rows=A.rows.slice(0,S.rows);let ok=true;
+ const body=rows.map(r=>{const f=r[2](n,v),cnt=r[0].map(l=>c[l]||0),good=cnt.every(x=>x===f);ok=ok&&good;return`<tr class="${S.hl.length&&r[0].every(l=>S.hl.includes(l))&&!S.tot?'on':''}"><td>${r[0].join(', ')}</td><td>${r[1]}</td><td>${f}${r[0].length>1?' each':''}</td><td>${cnt.join(', ')} ${good?'✓':'✗'}</td></tr>`}).join('');
+ const all=Object.values(c).reduce((x,y)=>x+y,0),tot=A.total[1](n,v);
+ $('#cp-table').innerHTML=rows.length?`<table class="ctab stack"><thead><tr><th>Line</th><th>Runs (worst case)</th><th>n = ${n}</th><th>Counted by running it</th></tr></thead><tbody>${body}${S.tot?`<tr class="tot"><td>Total</td><td>${A.total[0].split(',')[0]}</td><td>${fmt(tot)}</td><td>${fmt(all)} ${all===tot?'✓':'✗'}</td></tr>`:''}</tbody></table>`:'<p class="note" style="margin:0">The table of line counts fills in as you step through.</p>';
+ $('#cp-vars').innerHTML=S.vars?`<table class="ctab stack"><thead><tr><th>Variable</th><th>Type</th><th>Size</th><th>What it holds</th></tr></thead><tbody>${A.vars.map(x=>`<tr><td>${x[1]}</td><td>int</td><td>4 bytes</td><td>${x[2]}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td></td><td>${A.vars.length*4} bytes</td><td>the same for any n: O(1)</td></tr></tbody></table>`:'';
+ $('#cp-check').textContent=rows.length?(ok&&(!S.tot||all===tot)?`Every count matches: a program following these exact lines on the worst-case list of ${n} items ran them this many times.`:'A count does not match.'):''}
+chips($('#cp-alg'),b=>{cpA=b.dataset.a;cpI=0;cpDraw();trSim.reset()});
+$('#cp-n').oninput=cpDraw;$('#cp-next').onclick=()=>{cpI++;cpDraw()};$('#cp-back').onclick=()=>{cpI--;cpDraw()};
+$('#cp-all').onclick=()=>{cpI=99;cpDraw()};$('#cp-re').onclick=()=>{cpI=0;cpDraw()};
+$('#cp-copy').onclick=async()=>{try{await navigator.clipboard.writeText(CP[cpA].code.join('\n'));$('#cp-copy').textContent='Copied!'}catch(e){$('#cp-copy').textContent='Select the code to copy it'}setTimeout(()=>$('#cp-copy').textContent='Copy code',1800)};
+cpDraw();
+
+
+/* ---------- Trace it: every line, every value ---------- */
+const TRC={
+ linear:n=>{const a=[7,3,9,5,2,6].slice(0,n),key=8,E=[];E.input=`a = {${a.join(', ')}}, n = ${n}, key = ${key}. 8 is not in the array: the worst case.`;
+  for(let i=0;;i++){const ok=i<n;E.push({l:2,t:`${i?`i++ makes i = ${i}. `:'Start: i = 0. '}Test i < n: ${i} < ${n}`+(ok?'':', so the loop ends.'),r:ok});if(!ok)break;
+   E.push({l:3,t:`Is a[${i}] == key? ${a[i]} == ${key}`,r:false})}
+  E.push({l:6,t:'The loop has ended, so return −1 (not found).'});return E},
+ binary:n=>{const a=Array.from({length:n},(_,i)=>2*i+2),key=2*n+3,E=[];E.input=`a = {${a.join(', ')}}, n = ${n}, key = ${key}. ${key} is bigger than every item: the worst case.`;
+  E.push({l:2,t:`low = 0, high = n − 1 = ${n-1}`});let lo=0,hi=n-1;
+  while(true){const ok=lo<=hi;E.push({l:3,t:`Test low <= high: ${lo} <= ${hi}`+(ok?'':'. Nothing is left, so the loop ends.'),r:ok});if(!ok)break;
+   const m=(lo+hi)>>1;E.push({l:4,t:`mid = (${lo} + ${hi}) / 2 = ${m}${(lo+hi)%2?' (C integer division drops the .5)':''}`});
+   E.push({l:5,t:`Is a[${m}] == key? ${a[m]} == ${key}`,r:false});E.push({l:7,t:`Is a[${m}] < key? ${a[m]} < ${key}`,r:true});
+   E.push({l:8,t:`low = mid + 1 = ${m+1}`});lo=m+1}
+  E.push({l:12,t:'Return −1 (not found).'});return E},
+ jump:n=>{const a=Array.from({length:n},(_,i)=>2*i+2),key=2*n+3,s=Math.floor(Math.sqrt(n)),E=[];E.input=`a = {${a.join(', ')}}, n = ${n}, key = ${key}. ${key} is bigger than every item: the worst case.`;
+  E.push({l:2,t:`step = (int) sqrt(${n}) = ${s}`});E.push({l:3,t:`prev = 0, curr = step = ${s}`});let prev=0,cur=s;
+  while(true){let ok,t;if(!(cur<n)){ok=false;t=`Test: curr < n is ${cur} < ${n}, which is false. With &&, C doesn’t check the right side, so the jumping stops.`}
+   else{ok=a[cur-1]<key;t=`Test curr < n && a[curr − 1] < key: ${cur} < ${n} and a[${cur-1}] = ${a[cur-1]} < ${key}`+(ok?'':', so the jumping stops.')}
+   E.push({l:4,t,r:ok});if(!ok)break;E.push({l:5,t:`prev = curr = ${cur}`});prev=cur;E.push({l:6,t:`curr = ${cur} + ${s} = ${cur+s}`});cur+=s}
+  const big=cur>n;E.push({l:8,t:`Is curr > n? ${cur} > ${n}`+(big?`. Yes, so curr = n = ${n}`:'. No, keep curr as it is'),r:big});if(big)cur=n;
+  for(let i=prev;;i++){const ok=i<cur;E.push({l:9,t:`${i===prev?`Start: i = prev = ${prev}. `:`i++ makes i = ${i}. `}Test i < curr: ${i} < ${cur}`+(ok?'':', so the block is finished.'),r:ok});if(!ok)break;
+   E.push({l:10,t:`Is a[${i}] == key? ${a[i]} == ${key}`,r:false})}
+  E.push({l:13,t:'Return −1 (not found).'});return E},
+ bubble:n=>{const a=Array.from({length:n},(_,i)=>n-i),E=[],P=e=>{e.a=a.slice();E.push(e)};E.input=`a = {${a.join(', ')}}, n = ${n}. A backwards list: the worst case.`;
+  for(let i=0;;i++){const ok=i<n-1;P({l:2,t:`${i?`i++ makes i = ${i}. `:'Start: i = 0. '}Test i < n − 1: ${i} < ${n-1}`+(ok?`, so pass ${i+1} begins.`:', so all passes are done.'),r:ok});if(!ok)break;
+   P({l:3,t:'swapped = 0'});let sw=0;
+   for(let j=0;;j++){const ok2=j<n-1-i;P({l:4,t:`${j?`j++ makes j = ${j}. `:'Start: j = 0. '}Test j < n − 1 − i: ${j} < ${n-1-i}`+(ok2?'':', so this pass is over.'),r:ok2});if(!ok2)break;
+    const x=a[j],y=a[j+1],g=x>y;P({l:5,t:`Is a[${j}] > a[${j+1}]? ${x} > ${y}`,r:g});
+    if(g){P({l:6,t:`temp = a[${j}] = ${x}`});a[j]=y;P({l:7,t:`a[${j}] = a[${j+1}] = ${y}`});a[j+1]=x;P({l:8,t:`a[${j+1}] = temp = ${x}`});P({l:9,t:'swapped = 1'});sw=1}}
+   P({l:12,t:`Is swapped == 0? It is ${sw}`+(sw?', so keep going.':', so break: the list is sorted.'),r:!sw});if(!sw)break}return E},
+ selection:n=>{const a=Array.from({length:n},(_,i)=>n-i),E=[],P=e=>{e.a=a.slice();E.push(e)};E.input=`a = {${a.join(', ')}}, n = ${n}. A backwards list.`;
+  for(let i=0;;i++){const ok=i<n-1;P({l:2,t:`${i?`i++ makes i = ${i}. `:'Start: i = 0. '}Test i < n − 1: ${i} < ${n-1}`+(ok?`, so fill position ${i}.`:', so every position is filled.'),r:ok});if(!ok)break;
+   let m=i;P({l:3,t:`min = i = ${i}`});
+   for(let j=i+1;;j++){const ok2=j<n;P({l:4,t:`${j===i+1?`Start: j = i + 1 = ${j}. `:`j++ makes j = ${j}. `}Test j < n: ${j} < ${n}`+(ok2?'':', so the looking is finished.'),r:ok2});if(!ok2)break;
+    const lt=a[j]<a[m];P({l:5,t:`Is a[${j}] < a[min]? ${a[j]} < ${a[m]}`,r:lt});if(lt){P({l:6,t:`min = ${j}`});m=j}}
+   const d=m!==i;P({l:8,t:`Is min != i? ${m} != ${i}`,r:d});
+   if(d){const x=a[i];P({l:9,t:`temp = a[${i}] = ${x}`});a[i]=a[m];P({l:10,t:`a[${i}] = a[${m}] = ${a[i]}`});a[m]=x;P({l:11,t:`a[${m}] = temp = ${x}`})}}return E},
+ insertion:n=>{const a=Array.from({length:n},(_,i)=>n-i),E=[],P=e=>{e.a=a.slice();E.push(e)};E.input=`a = {${a.join(', ')}}, n = ${n}. A backwards list: the worst case.`;
+  for(let i=1;;i++){const ok=i<n;P({l:2,t:`${i>1?`i++ makes i = ${i}. `:'Start: i = 1. '}Test i < n: ${i} < ${n}`+(ok?'':', so every card is placed.'),r:ok});if(!ok)break;
+   const k=a[i];P({l:3,t:`key = a[${i}] = ${k}`});let j=i-1;P({l:4,t:`j = i − 1 = ${j}`});
+   while(true){let ok2,t;if(j<0){ok2=false;t=`Test: j >= 0 is ${j} >= 0, which is false. With &&, C doesn’t check the right side, so the sliding stops.`}
+    else{ok2=a[j]>k;t=`Test j >= 0 && a[j] > key: ${j} >= 0 and a[${j}] = ${a[j]} > ${k}`+(ok2?'':', so the sliding stops.')}
+    P({l:5,t,r:ok2});if(!ok2)break;P({l:6,t:`a[${j+1}] = a[${j}] = ${a[j]} (shift right)`});a[j+1]=a[j];P({l:7,t:`j = j − 1 = ${j-1}`});j--}
+   P({l:9,t:`a[${j+1}] = key = ${k}`});a[j+1]=k}return E}};
+let trN=4;
+function trMake(){const A=CP[cpA],E=TRC[cpA](trN),srt=!!E[0].a,tal={},tf={};
+ const code=k=>$('#tr-code').innerHTML=A.code.map((t,i)=>`<div class="${i+1===k?'on':''}"><span class="lno">${i+1}</span><span>${hlC(t)||' '}</span></div>`).join('');
+ const tally=k=>$('#tr-tally').innerHTML=Object.keys(tal).sort((x,y)=>x-y).map(l=>`<span class="mbox ${+l===k?'hl':''}"><small>Line ${l}</small>${tal[l]}</span>`).join('')||'<span class="note">Counts appear here as lines run.</span>';
+ code(0);$('#tr-input').textContent=E.input;$('#tr-head').innerHTML=`<tr><th>#</th><th>Line</th><th>What happens</th><th>Result</th>${srt?'<th>Array now</th>':''}</tr>`;$('#tr-body').innerHTML='';tally(0);
+ $('#tr-say').textContent=`${E.length} line-runs in total. Press Run, or Next step to go one line at a time.`;
+ return(function*(){for(let k=0;k<E.length;k++){const e=E[k];tal[e.l]=(tal[e.l]||0)+1;if(e.r!==undefined){tf[e.l]=tf[e.l]||[0,0];tf[e.l][e.r?0:1]++}
+  $$('#tr-body tr').forEach(r=>r.classList.remove('on'));
+  $('#tr-body').insertAdjacentHTML('beforeend',`<tr class="on"><td>${k+1}</td><td>${e.l}</td><td>${e.t}</td><td>${e.r===undefined?'':e.r?'<b class="tt">true</b>':'<b class="ff">false</b>'}</td>${srt?`<td>{${e.a.join(', ')}}</td>`:''}</tr>`);
+  const w=$('#tr-wrap');w.scrollTop=w.scrollHeight;code(e.l);tally(e.l);
+  if(k<E.length-1){$('#tr-say').textContent=`Step ${k+1} of ${E.length}: line ${e.l} runs.`;yield;continue}
+  const c=cpCount(A,trN),v=A.V(trN,c),lines=Object.keys(tal).map(Number).sort((x,y)=>x-y);
+  const rowOf=l=>A.rows.find(r=>r[0].includes(l));
+  $('#tr-say').innerHTML=`<b>Finished: ${E.length} line-runs. Here is how each count adds up:</b><ul class="trsum">${lines.map(l=>{const r=rowOf(l),f=r?r[2](trN,v):null,ok=f===tal[l];
+   return`<li><b>Line ${l}</b> ran <b>${tal[l]}</b> time${tal[l]>1?'s':''}${tf[l]?` (${tf[l][0]} true + ${tf[l][1]} false)`:''}${r?`. Formula: ${r[1]} = ${f} for n = ${trN} ${ok?'✓':'✗'}`:''}</li>`}).join('')}</ul>Total T(${trN}) = ${E.length}, and the formula ${A.total[0].split(',')[0]} also gives ${A.total[1](trN,v)}${E.length===A.total[1](trN,v)?' ✓':' ✗'}.`;yield'end'}})()}
+const trSim=Sim({make:trMake,go:'#tr-go',step:'#tr-step',back:'#tr-back',reset:'#tr-re',speed:'#tr-speed'});
+chips($('#tr-n'),b=>{trN=+b.dataset.n;trSim.reset()});trSim.reset();
+
 /* ---------- Choosing helpers ---------- */
 function helper(root,out,decide){const st={};root.querySelectorAll('.chips').forEach(c=>{st[c.dataset.k]=pressed(c).dataset.v;chips(c,b=>{st[c.dataset.k]=b.dataset.v;out.innerHTML=decide(st)})});out.innerHTML=decide(st)}
 const ML=t=>`<span class="ml">Extra memory: ${t}</span>`;
@@ -1307,10 +1723,13 @@ helper($('#hd'),$('#hd-out'),s=>{
 /* ---------- Puzzles: menu + shared engine ---------- */
 const PZ=$$('.pzl');let pzI=0;
 $('#pmenu').innerHTML=PZ.map((b,i)=>`<button data-p="${b.id}" aria-pressed="false">${i+1}. ${b.dataset.t}<small>${b.dataset.k}</small></button>`).join('');
-function pzShow(i){pzI=(i+PZ.length)%PZ.length;PZ.forEach((b,j)=>b.classList.toggle('on',j===pzI));$$('#pmenu button').forEach((b,j)=>b.setAttribute('aria-pressed',j===pzI))}
+const pzOpt=(b,i,done)=>`${i+1}. ${b.dataset.t} (${b.dataset.k})${done?' ✓':''}`;
+$('#pz-sel').innerHTML=PZ.map((b,i)=>`<option value="${i}">${pzOpt(b,i)}</option>`).join('');
+$('#pz-sel').onchange=e=>pzShow(+e.target.value);
+function pzShow(i){pzI=(i+PZ.length)%PZ.length;PZ.forEach((b,j)=>b.classList.toggle('on',j===pzI));$$('#pmenu button').forEach((b,j)=>b.setAttribute('aria-pressed',j===pzI));$('#pz-sel').value=pzI}
 $('#pmenu').onclick=e=>{const b=e.target.closest('button');if(b)pzShow($$('#pmenu button').indexOf(b))};
 $('#pz-prev').onclick=()=>{pzShow(pzI-1);$('#pzs').scrollIntoView({block:'nearest'})};$('#pz-next').onclick=()=>{pzShow(pzI+1);$('#pzs').scrollIntoView({block:'nearest'})};pzShow(0);
-const solved=id=>{const b=$(`#pmenu [data-p="${id}"]`);if(b)b.classList.add('solved')};
+const solved=id=>{const b=$(`#pmenu [data-p="${id}"]`);if(b)b.classList.add('solved');const i=PZ.findIndex(x=>x.id===id);if(i>=0)$('#pz-sel').options[i].textContent=pzOpt(PZ[i],i,1)};
 const pick=a=>a[rand(0,a.length-1)];
 const mk=(q,right,wrong,w)=>{const o=shuffle([right,...wrong]);return{q,o,a:o.indexOf(right),w}};
 const keep=(q,o,a,w)=>({q,o,a,w});
@@ -1675,8 +2094,14 @@ tabs.forEach((t,i)=>{const p=document.createElement('div');p.className='pager';
  p.innerHTML=(i?`<a href="#${ids[i-1]}"><button>← ${names[i-1]}</button></a>`:'<span></span>')+(i<ids.length-1?`<a href="#${ids[i+1]}"><button class="go">${names[i+1]} →</button></a>`:'');
  (t.querySelector('.wrap')?.parentElement===t&&t.tagName==='SECTION'?t.querySelector(':scope > .wrap'):t).appendChild(p)});
 function showTab(){let id=location.hash.slice(1);if(!ids.includes(id))id='start';
- tabs.forEach(t=>t.classList.toggle('on',t.id===id));$$('#tabbar a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});
+ tabs.forEach(t=>t.classList.toggle('on',t.id===id));$$('#tabbar a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ $$('.dd').forEach(d=>d.classList.toggle('cur',!!d.querySelector(`a[href="#${id}"]`)));ddClose();
  window.scrollTo(0,0);chart();boDraw()}
+function ddClose(){$$('.dd').forEach(d=>{d.querySelector('.menu').hidden=true;d.querySelector('button').setAttribute('aria-expanded','false')})}
+$$('.dd>button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const m=b.nextElementSibling,open=m.hidden;ddClose();if(open){m.hidden=false;b.setAttribute('aria-expanded','true');(m.querySelector('[aria-current]')||m.querySelector('a')).focus({preventScroll:true})}}));
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))ddClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=$('.dd>button[aria-expanded=true]');ddClose();if(o)o.focus()}});
+$$('.dd .menu a').forEach(a=>a.addEventListener('click',ddClose));
 addEventListener('hashchange',showTab);showTab();
 }
 </script>
