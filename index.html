@@ -576,6 +576,13 @@ section.alt .unitgrid div{background:var(--bg)}
 .ctab th{background:var(--ink);color:var(--bg);font-family:Nunito,sans-serif;font-weight:800}.ctab tr.on td{background:color-mix(in srgb,var(--yel) 40%,var(--bg))}.ctab tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
 .tt{color:#16a37a}.ff{color:var(--red)}.ctab td:nth-child(3){min-width:12em}#tr-wrap .ctab td{vertical-align:top}.trsum{margin:6px 0;padding-left:20px}.trsum li{margin:3px 0}
 #cprog .box code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;background:var(--card);border-radius:5px;padding:0 5px}
+.tviz{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.tc{width:56px;display:grid;justify-items:center;gap:1px}.tc b{width:50px;height:50px;display:grid;place-items:center;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;transition:background .15s,opacity .2s}
+.tc small{font-size:13px;color:var(--soft);font-weight:700}.tc .tg{min-height:20px;font-size:13px;font-weight:800;color:var(--blue);text-align:center;line-height:1.25}
+.tc.pt b{background:color-mix(in srgb,var(--blue) 12%,var(--bg))}.tc.sn b{background:color-mix(in srgb,var(--red) 16%,var(--bg))}.tc.bk b{border:3px dashed var(--blue)}.tc.dn b{background:var(--blue);border-color:var(--blue);color:#fff}
+.tc.dm{opacity:.28}.tc.hl b{background:var(--yel);border-color:var(--ink);color:#161a2e}.tc.sw b{background:var(--red);border-color:var(--red);color:#fff}
+.tvars{display:flex;flex-wrap:wrap;gap:6px}.tvars .chipbox,#tr-viz .chipbox{display:inline-block;padding:1px 9px;border:2px solid var(--blue);border-radius:8px;font-weight:800;font-size:15px;background:color-mix(in srgb,var(--blue) 10%,var(--bg))}
+.tprog{height:12px;background:var(--card);border-radius:6px;overflow:hidden;margin-top:4px}.tprog i{display:block;height:100%;background:var(--blue);transition:width .15s}
 @media(max-width:960px){.cp{grid-template-columns:1fr}}
 @media(max-width:600px){.ccode{font-size:13px}.ccode .lno{width:2.4em;padding-right:10px}.ctab.stack tr{border-bottom:1px solid var(--line);padding:8px 10px}.ctab.stack td{border:0;padding:3px 0 3px 9.5em}.ctab.stack td::before{width:9em;margin-inline-start:-9.5em;font-weight:800;color:var(--soft)}.ctab.stack tr.on{background:color-mix(in srgb,var(--yel) 40%,var(--bg))}.ctab.stack tr.on td{background:none}.ctab.stack tr.tot td{border:0}.ctab.stack tr.tot{border-top:2px solid var(--ink)}
  section{padding:40px 12px}.box{padding:14px}.lane{padding:12px}h3{font-size:20px}.pp{width:36px;height:46px;font-size:17px}
@@ -620,6 +627,8 @@ section.alt .unitgrid div{background:var(--bg)}
    <div class="wk-viz"><div class="ccode" id="tr-code"></div></div>
    <div>
     <p id="tr-input" style="font-weight:800;margin:0 0 8px"></p>
+    <div class="box" id="tr-viz" style="padding:12px;margin-bottom:10px"></div>
+    <div id="tr-prog" style="margin-bottom:10px"></div>
     <div id="tr-wrap" style="max-height:430px;overflow:auto;border-radius:12px"><table class="ctab" style="margin:0"><thead id="tr-head"></thead><tbody id="tr-body"></tbody></table></div>
     <div class="lbl">Times each line has run</div><div class="memrow" id="tr-tally" style="min-height:0"></div>
     <div class="say" id="tr-say"></div>
@@ -1647,59 +1656,76 @@ $('#cp-copy').onclick=async()=>{try{await navigator.clipboard.writeText(CP[cpA].
 cpDraw();
 
 
-/* ---------- Trace it: every line, every value ---------- */
+/* ---------- Trace it: every line, every value, with a picture ---------- */
+const rg=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,k)=>a+k);
 const TRC={
- linear:n=>{const a=[7,3,9,5,2,6].slice(0,n),key=8,E=[];E.input=`a = {${a.join(', ')}}, n = ${n}, key = ${key}. 8 is not in the array: the worst case.`;
-  for(let i=0;;i++){const ok=i<n;E.push({l:2,t:`${i?`i++ makes i = ${i}. `:'Start: i = 0. '}Test i < n: ${i} < ${n}`+(ok?'':', so the loop ends.'),r:ok});if(!ok)break;
-   E.push({l:3,t:`Is a[${i}] == key? ${a[i]} == ${key}`,r:false})}
-  E.push({l:6,t:'The loop has ended, so return −1 (not found).'});return E},
- binary:n=>{const a=Array.from({length:n},(_,i)=>2*i+2),key=2*n+3,E=[];E.input=`a = {${a.join(', ')}}, n = ${n}, key = ${key}. ${key} is bigger than every item: the worst case.`;
-  E.push({l:2,t:`low = 0, high = n − 1 = ${n-1}`});let lo=0,hi=n-1;
-  while(true){const ok=lo<=hi;E.push({l:3,t:`Test low <= high: ${lo} <= ${hi}`+(ok?'':'. Nothing is left, so the loop ends.'),r:ok});if(!ok)break;
-   const m=(lo+hi)>>1;E.push({l:4,t:`mid = (${lo} + ${hi}) / 2 = ${m}${(lo+hi)%2?' (C integer division drops the .5)':''}`});
-   E.push({l:5,t:`Is a[${m}] == key? ${a[m]} == ${key}`,r:false});E.push({l:7,t:`Is a[${m}] < key? ${a[m]} < ${key}`,r:true});
-   E.push({l:8,t:`low = mid + 1 = ${m+1}`});lo=m+1}
-  E.push({l:12,t:'Return −1 (not found).'});return E},
- jump:n=>{const a=Array.from({length:n},(_,i)=>2*i+2),key=2*n+3,s=Math.floor(Math.sqrt(n)),E=[];E.input=`a = {${a.join(', ')}}, n = ${n}, key = ${key}. ${key} is bigger than every item: the worst case.`;
-  E.push({l:2,t:`step = (int) sqrt(${n}) = ${s}`});E.push({l:3,t:`prev = 0, curr = step = ${s}`});let prev=0,cur=s;
+ linear:n=>{const a=[7,3,9,5,2,6].slice(0,n),key=8,E=[],P=(e,x)=>E.push({...e,a:a.slice(),...x});E.input=`a = {${a.join(', ')}}, n = ${n}, key = ${key}. 8 is not in the array: the worst case.`;E.key=key;
+  for(let i=0;;i++){const ok=i<n;P({l:2,t:`${i?`i++ makes i = ${i}. `:'Start: i = 0. '}Test i < n: ${i} < ${n}`+(ok?'':', so the loop ends.'),r:ok},{vars:{i},idx:['i'],seen:rg(0,i)});if(!ok)break;
+   P({l:3,t:`Is a[${i}] == key? ${a[i]} == ${key}`,r:false},{vars:{i},idx:['i'],hl:[i],seen:rg(0,i)})}
+  P({l:6,t:'The loop has ended, so return −1 (not found).'},{vars:{i:n},seen:rg(0,n)});return E},
+ binary:n=>{const a=Array.from({length:n},(_,i)=>2*i+2),key=2*n+3,E=[],P=(e,x)=>E.push({...e,a:a.slice(),idx:['low','mid','high'],...x});E.input=`a = {${a.join(', ')}}, n = ${n}, key = ${key}. ${key} is bigger than every item: the worst case.`;E.key=key;
+  let lo=0,hi=n-1;P({l:2,t:`low = 0, high = n − 1 = ${n-1}`},{vars:{low:lo,high:hi},dimOut:[lo,hi]});
+  while(true){const ok=lo<=hi;P({l:3,t:`Test low <= high: ${lo} <= ${hi}`+(ok?'':'. Nothing is left, so the loop ends.'),r:ok},{vars:{low:lo,high:hi},dimOut:[lo,hi]});if(!ok)break;
+   const m=(lo+hi)>>1;P({l:4,t:`mid = (${lo} + ${hi}) / 2 = ${m}${(lo+hi)%2?' (C integer division drops the .5)':''}`},{vars:{low:lo,high:hi,mid:m},dimOut:[lo,hi],hl:[m]});
+   P({l:5,t:`Is a[${m}] == key? ${a[m]} == ${key}`,r:false},{vars:{low:lo,high:hi,mid:m},dimOut:[lo,hi],hl:[m]});
+   P({l:7,t:`Is a[${m}] < key? ${a[m]} < ${key}`,r:true},{vars:{low:lo,high:hi,mid:m},dimOut:[lo,hi],hl:[m]});
+   lo=m+1;P({l:8,t:`low = mid + 1 = ${lo}. Everything up to a[${m}] is thrown away.`},{vars:{low:lo,high:hi,mid:m},dimOut:[lo,hi]})}
+  P({l:12,t:'Return −1 (not found).'},{vars:{low:lo,high:hi},dimOut:[1,0]});return E},
+ jump:n=>{const a=Array.from({length:n},(_,i)=>2*i+2),key=2*n+3,s=Math.floor(Math.sqrt(n)),E=[],P=(e,x)=>E.push({...e,a:a.slice(),...x});E.input=`a = {${a.join(', ')}}, n = ${n}, key = ${key}. ${key} is bigger than every item: the worst case.`;E.key=key;
+  P({l:2,t:`step = (int) sqrt(${n}) = ${s}`},{vars:{step:s}});let prev=0,cur=s;P({l:3,t:`prev = 0, curr = step = ${s}`},{vars:{step:s,prev,curr:cur},idx:['prev'],blk:[prev,Math.min(cur,n)]});
   while(true){let ok,t;if(!(cur<n)){ok=false;t=`Test: curr < n is ${cur} < ${n}, which is false. With &&, C doesn’t check the right side, so the jumping stops.`}
    else{ok=a[cur-1]<key;t=`Test curr < n && a[curr − 1] < key: ${cur} < ${n} and a[${cur-1}] = ${a[cur-1]} < ${key}`+(ok?'':', so the jumping stops.')}
-   E.push({l:4,t,r:ok});if(!ok)break;E.push({l:5,t:`prev = curr = ${cur}`});prev=cur;E.push({l:6,t:`curr = ${cur} + ${s} = ${cur+s}`});cur+=s}
-  const big=cur>n;E.push({l:8,t:`Is curr > n? ${cur} > ${n}`+(big?`. Yes, so curr = n = ${n}`:'. No, keep curr as it is'),r:big});if(big)cur=n;
-  for(let i=prev;;i++){const ok=i<cur;E.push({l:9,t:`${i===prev?`Start: i = prev = ${prev}. `:`i++ makes i = ${i}. `}Test i < curr: ${i} < ${cur}`+(ok?'':', so the block is finished.'),r:ok});if(!ok)break;
-   E.push({l:10,t:`Is a[${i}] == key? ${a[i]} == ${key}`,r:false})}
-  E.push({l:13,t:'Return −1 (not found).'});return E},
- bubble:n=>{const a=Array.from({length:n},(_,i)=>n-i),E=[],P=e=>{e.a=a.slice();E.push(e)};E.input=`a = {${a.join(', ')}}, n = ${n}. A backwards list: the worst case.`;
-  for(let i=0;;i++){const ok=i<n-1;P({l:2,t:`${i?`i++ makes i = ${i}. `:'Start: i = 0. '}Test i < n − 1: ${i} < ${n-1}`+(ok?`, so pass ${i+1} begins.`:', so all passes are done.'),r:ok});if(!ok)break;
-   P({l:3,t:'swapped = 0'});let sw=0;
-   for(let j=0;;j++){const ok2=j<n-1-i;P({l:4,t:`${j?`j++ makes j = ${j}. `:'Start: j = 0. '}Test j < n − 1 − i: ${j} < ${n-1-i}`+(ok2?'':', so this pass is over.'),r:ok2});if(!ok2)break;
-    const x=a[j],y=a[j+1],g=x>y;P({l:5,t:`Is a[${j}] > a[${j+1}]? ${x} > ${y}`,r:g});
-    if(g){P({l:6,t:`temp = a[${j}] = ${x}`});a[j]=y;P({l:7,t:`a[${j}] = a[${j+1}] = ${y}`});a[j+1]=x;P({l:8,t:`a[${j+1}] = temp = ${x}`});P({l:9,t:'swapped = 1'});sw=1}}
-   P({l:12,t:`Is swapped == 0? It is ${sw}`+(sw?', so keep going.':', so break: the list is sorted.'),r:!sw});if(!sw)break}return E},
- selection:n=>{const a=Array.from({length:n},(_,i)=>n-i),E=[],P=e=>{e.a=a.slice();E.push(e)};E.input=`a = {${a.join(', ')}}, n = ${n}. A backwards list.`;
-  for(let i=0;;i++){const ok=i<n-1;P({l:2,t:`${i?`i++ makes i = ${i}. `:'Start: i = 0. '}Test i < n − 1: ${i} < ${n-1}`+(ok?`, so fill position ${i}.`:', so every position is filled.'),r:ok});if(!ok)break;
-   let m=i;P({l:3,t:`min = i = ${i}`});
-   for(let j=i+1;;j++){const ok2=j<n;P({l:4,t:`${j===i+1?`Start: j = i + 1 = ${j}. `:`j++ makes j = ${j}. `}Test j < n: ${j} < ${n}`+(ok2?'':', so the looking is finished.'),r:ok2});if(!ok2)break;
-    const lt=a[j]<a[m];P({l:5,t:`Is a[${j}] < a[min]? ${a[j]} < ${a[m]}`,r:lt});if(lt){P({l:6,t:`min = ${j}`});m=j}}
-   const d=m!==i;P({l:8,t:`Is min != i? ${m} != ${i}`,r:d});
-   if(d){const x=a[i];P({l:9,t:`temp = a[${i}] = ${x}`});a[i]=a[m];P({l:10,t:`a[${i}] = a[${m}] = ${a[i]}`});a[m]=x;P({l:11,t:`a[${m}] = temp = ${x}`})}}return E},
- insertion:n=>{const a=Array.from({length:n},(_,i)=>n-i),E=[],P=e=>{e.a=a.slice();E.push(e)};E.input=`a = {${a.join(', ')}}, n = ${n}. A backwards list: the worst case.`;
-  for(let i=1;;i++){const ok=i<n;P({l:2,t:`${i>1?`i++ makes i = ${i}. `:'Start: i = 1. '}Test i < n: ${i} < ${n}`+(ok?'':', so every card is placed.'),r:ok});if(!ok)break;
-   const k=a[i];P({l:3,t:`key = a[${i}] = ${k}`});let j=i-1;P({l:4,t:`j = i − 1 = ${j}`});
+   P({l:4,t,r:ok},{vars:{step:s,prev,curr:cur},idx:['prev'],blk:[prev,Math.min(cur,n)],hl:cur<n?[cur-1]:[],dim:rg(0,prev)});if(!ok)break;
+   prev=cur;P({l:5,t:`prev = curr = ${cur}`},{vars:{step:s,prev,curr:cur},idx:['prev'],dim:rg(0,prev)});cur+=s;P({l:6,t:`curr = ${cur-s} + ${s} = ${cur}`},{vars:{step:s,prev,curr:cur},idx:['prev'],blk:[prev,Math.min(cur,n)],dim:rg(0,prev)})}
+  const big=cur>n;if(big)cur=n;P({l:8,t:`Is curr > n? ${big?`Yes, so curr = n = ${n}`:`${cur} > ${n}? No, keep curr as it is`}`,r:big},{vars:{step:s,prev,curr:cur},idx:['prev'],blk:[prev,cur],dim:rg(0,prev)});
+  for(let i=prev;;i++){const ok=i<cur;P({l:9,t:`${i===prev?`Start: i = prev = ${prev}. `:`i++ makes i = ${i}. `}Test i < curr: ${i} < ${cur}`+(ok?'':', so the block is finished.'),r:ok},{vars:{prev,curr:cur,i},idx:['i'],blk:[prev,cur],dim:rg(0,prev),seen:rg(prev,i)});if(!ok)break;
+   P({l:10,t:`Is a[${i}] == key? ${a[i]} == ${key}`,r:false},{vars:{prev,curr:cur,i},idx:['i'],blk:[prev,cur],dim:rg(0,prev),seen:rg(prev,i),hl:[i]})}
+  P({l:13,t:'Return −1 (not found).'},{vars:{},dim:rg(0,prev),seen:rg(prev,n)});return E},
+ bubble:n=>{const a=Array.from({length:n},(_,i)=>n-i),E=[],P=(e,x)=>E.push({...e,a:a.slice(),idx:['j'],...x});E.input=`a = {${a.join(', ')}}, n = ${n}. A backwards list: the worst case.`;
+  let sw=0;
+  for(let i=0;;i++){const ok=i<n-1;P({l:2,t:`${i?`i++ makes i = ${i}. `:'Start: i = 0. '}Test i < n − 1: ${i} < ${n-1}`+(ok?`, so pass ${i+1} begins.`:', so all passes are done.'),r:ok},{vars:{i},done:ok?rg(n-i,n):rg(0,n)});if(!ok)break;
+   sw=0;P({l:3,t:'swapped = 0'},{vars:{i,swapped:0},done:rg(n-i,n)});
+   for(let j=0;;j++){const ok2=j<n-1-i,V={i,j,swapped:sw};P({l:4,t:`${j?`j++ makes j = ${j}. `:'Start: j = 0. '}Test j < n − 1 − i: ${j} < ${n-1-i}`+(ok2?'':`, so this pass is over. ${a[n-1-i]} is now in its final place.`),r:ok2},{vars:V,done:ok2?rg(n-i,n):rg(n-1-i,n)});if(!ok2)break;
+    const x=a[j],y=a[j+1],g=x>y;P({l:5,t:`Is a[${j}] > a[${j+1}]? ${x} > ${y}`,r:g},{vars:V,hl:[j,j+1],done:rg(n-i,n)});
+    if(g){P({l:6,t:`temp = a[${j}] = ${x}`},{vars:{...V,temp:x},sw:[j],done:rg(n-i,n)});a[j]=y;P({l:7,t:`a[${j}] = a[${j+1}] = ${y}`},{vars:{...V,temp:x},sw:[j],done:rg(n-i,n)});a[j+1]=x;P({l:8,t:`a[${j+1}] = temp = ${x}`},{vars:{...V,temp:x},sw:[j,j+1],done:rg(n-i,n)});sw=1;P({l:9,t:'swapped = 1'},{vars:{i,j,swapped:1,temp:x},done:rg(n-i,n)})}}
+   P({l:12,t:`Is swapped == 0? It is ${sw}`+(sw?', so keep going.':', so break: the list is sorted.'),r:!sw},{vars:{i,swapped:sw},done:sw?rg(n-1-i,n):rg(0,n)});if(!sw)break}return E},
+ selection:n=>{const a=Array.from({length:n},(_,i)=>n-i),E=[],P=(e,x)=>E.push({...e,a:a.slice(),idx:['i','min','j'],...x});E.input=`a = {${a.join(', ')}}, n = ${n}. A backwards list.`;
+  for(let i=0;;i++){const ok=i<n-1;P({l:2,t:`${i?`i++ makes i = ${i}. `:'Start: i = 0. '}Test i < n − 1: ${i} < ${n-1}`+(ok?`, so fill position ${i}.`:', so every position is filled.'),r:ok},{vars:{i},done:ok?rg(0,i):rg(0,n)});if(!ok)break;
+   let m=i;P({l:3,t:`min = i = ${i}`},{vars:{i,min:m},done:rg(0,i)});
+   for(let j=i+1;;j++){const ok2=j<n;P({l:4,t:`${j===i+1?`Start: j = i + 1 = ${j}. `:`j++ makes j = ${j}. `}Test j < n: ${j} < ${n}`+(ok2?'':`, so the looking is finished. The smallest is a[${m}] = ${a[m]}.`),r:ok2},{vars:{i,min:m,j},done:rg(0,i),hl:ok2?[]:[m]});if(!ok2)break;
+    const lt=a[j]<a[m];P({l:5,t:`Is a[${j}] < a[min]? ${a[j]} < ${a[m]}`,r:lt},{vars:{i,min:m,j},hl:[j,m],done:rg(0,i)});if(lt){m=j;P({l:6,t:`min = ${j}: a[${j}] = ${a[j]} is the smallest so far`},{vars:{i,min:m,j},hl:[m],done:rg(0,i)})}}
+   const d=m!==i;P({l:8,t:`Is min != i? ${m} != ${i}`+(d?', so swap them.':`, so a[${i}] is already the smallest.`),r:d},{vars:{i,min:m},hl:[i,m],done:rg(0,i)});
+   if(d){const x=a[i];P({l:9,t:`temp = a[${i}] = ${x}`},{vars:{i,min:m,temp:x},sw:[i],done:rg(0,i)});a[i]=a[m];P({l:10,t:`a[${i}] = a[${m}] = ${a[i]}`},{vars:{i,min:m,temp:x},sw:[i],done:rg(0,i)});a[m]=x;P({l:11,t:`a[${m}] = temp = ${x}`},{vars:{i,min:m,temp:x},sw:[i,m],done:rg(0,i+1)})}}return E},
+ insertion:n=>{const a=Array.from({length:n},(_,i)=>n-i),E=[],P=(e,x)=>E.push({...e,a:a.slice(),idx:['j','i'],...x});E.input=`a = {${a.join(', ')}}, n = ${n}. A backwards list: the worst case.`;
+  for(let i=1;;i++){const ok=i<n;P({l:2,t:`${i>1?`i++ makes i = ${i}. `:'Start: i = 1. '}Test i < n: ${i} < ${n}`+(ok?'':', so every card is placed.'),r:ok},{vars:{i},part:ok?rg(0,i):[],done:ok?[]:rg(0,n)});if(!ok)break;
+   const k=a[i];P({l:3,t:`key = a[${i}] = ${k}. Pick this card up and hold it.`},{vars:{i,key:k},hl:[i],part:rg(0,i)});let j=i-1;P({l:4,t:`j = i − 1 = ${j}`},{vars:{i,key:k,j},part:rg(0,i)});
    while(true){let ok2,t;if(j<0){ok2=false;t=`Test: j >= 0 is ${j} >= 0, which is false. With &&, C doesn’t check the right side, so the sliding stops.`}
     else{ok2=a[j]>k;t=`Test j >= 0 && a[j] > key: ${j} >= 0 and a[${j}] = ${a[j]} > ${k}`+(ok2?'':', so the sliding stops.')}
-    P({l:5,t,r:ok2});if(!ok2)break;P({l:6,t:`a[${j+1}] = a[${j}] = ${a[j]} (shift right)`});a[j+1]=a[j];P({l:7,t:`j = j − 1 = ${j-1}`});j--}
-   P({l:9,t:`a[${j+1}] = key = ${k}`});a[j+1]=k}return E}};
+    P({l:5,t,r:ok2},{vars:{i,key:k,j},hl:j>=0?[j]:[],part:rg(0,i+1)});if(!ok2)break;
+    a[j+1]=a[j];P({l:6,t:`a[${j+1}] = a[${j}] = ${a[j]} (shift right; the key is safe in your hand)`},{vars:{i,key:k,j},sw:[j+1],part:rg(0,i+1)});j--;P({l:7,t:`j = j − 1 = ${j}`},{vars:{i,key:k,j},part:rg(0,i+1)})}
+   a[j+1]=k;P({l:9,t:`a[${j+1}] = key = ${k}. Drop the card into the gap.`},{vars:{i,key:k,j},sw:[j+1],part:rg(0,i+1)})}return E}};
+const LEG={look:'<span><i style="background:var(--yel)"></i>Being looked at</span>',chg:'<span><i style="background:var(--red)"></i>Just changed</span>',fin:'<span><i style="background:var(--blue)"></i>In its final place</span>',
+ seen:'<span><i style="background:color-mix(in srgb,var(--red) 25%,var(--bg))"></i>Already checked</span>',out:'<span><i style="background:var(--soft);opacity:.35"></i>Ruled out</span>',
+ blk:'<span><i style="border:2px dashed var(--blue);background:none"></i>Current block</span>',part:'<span><i style="background:color-mix(in srgb,var(--blue) 18%,var(--bg))"></i>Sorted so far</span>'};
+function trViz(e,E,A){const n=e.a.length,v=e.vars||{},tags={},inA=x=>x>=0&&x<n;(e.idx||[]).forEach(k=>{if(k in v&&inA(v[k]))(tags[v[k]]=tags[v[k]]||[]).push(k)});
+ const has=(f,i)=>e[f]&&e[f].includes(i),out=i=>e.dimOut&&(i<e.dimOut[0]||i>e.dimOut[1]);
+ const cells=e.a.map((x,i)=>`<div class="tc ${has('done',i)?'dn':''} ${has('part',i)?'pt':''} ${has('seen',i)?'sn':''} ${e.blk&&i>=e.blk[0]&&i<e.blk[1]?'bk':''} ${has('dim',i)||out(i)?'dm':''} ${has('hl',i)?'hl':''} ${has('sw',i)?'sw':''}"><b>${x}</b><small>a[${i}]</small><span class="tg">${(tags[i]||[]).map(t=>'↑ '+t).join('<br>')}</span></div>`).join('');
+ const vs=Object.entries(v).map(([k,x])=>`<span class="chipbox">${k} = ${x}${(e.idx||[]).includes(k)&&!inA(x)?' (outside the array)':''}</span>`).join(' ');
+ return`<div class="row" style="justify-content:space-between;gap:6px"><b>What the program sees</b>${E.key!==undefined?`<span class="chipbox" style="border-color:var(--gold)">key = ${E.key}</span>`:''}</div><div class="tviz">${cells}</div><div class="tvars">${vs||'<span class="note">No variables yet.</span>'}</div>`}
 let trN=4;
 function trMake(){const A=CP[cpA],E=TRC[cpA](trN),srt=!!E[0].a,tal={},tf={};
  const code=k=>$('#tr-code').innerHTML=A.code.map((t,i)=>`<div class="${i+1===k?'on':''}"><span class="lno">${i+1}</span><span>${hlC(t)||' '}</span></div>`).join('');
  const tally=k=>$('#tr-tally').innerHTML=Object.keys(tal).sort((x,y)=>x-y).map(l=>`<span class="mbox ${+l===k?'hl':''}"><small>Line ${l}</small>${tal[l]}</span>`).join('')||'<span class="note">Counts appear here as lines run.</span>';
+ const tot=A.total[1](trN,A.V(trN,cpCount(A,trN))),fm=A.total[0].split(',')[0];
+ const prog=k=>$('#tr-prog').innerHTML=`<b>Steps so far: ${k}</b> of T(${trN}) = ${fm} = <b>${tot}</b><div class="tprog"><i style="width:${k/tot*100}%"></i></div>`;
+ const viz=e=>$('#tr-viz').innerHTML=trViz(e,E,A)+`<div class="legend" style="margin:8px 0 0">${({linear:['look','seen'],binary:['look','out'],jump:['look','blk','seen','out'],bubble:['look','chg','fin'],selection:['look','chg','fin'],insertion:['look','chg','part','fin']})[cpA].map(k=>LEG[k]).join('')}</div>`;
+ viz({a:E[0].a.length?E[0].a:[],vars:{},idx:[]});prog(0);
  code(0);$('#tr-input').textContent=E.input;$('#tr-head').innerHTML=`<tr><th>#</th><th>Line</th><th>What happens</th><th>Result</th>${srt?'<th>Array now</th>':''}</tr>`;$('#tr-body').innerHTML='';tally(0);
  $('#tr-say').textContent=`${E.length} line-runs in total. Press Run, or Next step to go one line at a time.`;
  return(function*(){for(let k=0;k<E.length;k++){const e=E[k];tal[e.l]=(tal[e.l]||0)+1;if(e.r!==undefined){tf[e.l]=tf[e.l]||[0,0];tf[e.l][e.r?0:1]++}
   $$('#tr-body tr').forEach(r=>r.classList.remove('on'));
   $('#tr-body').insertAdjacentHTML('beforeend',`<tr class="on"><td>${k+1}</td><td>${e.l}</td><td>${e.t}</td><td>${e.r===undefined?'':e.r?'<b class="tt">true</b>':'<b class="ff">false</b>'}</td>${srt?`<td>{${e.a.join(', ')}}</td>`:''}</tr>`);
-  const w=$('#tr-wrap');w.scrollTop=w.scrollHeight;code(e.l);tally(e.l);
+  const w=$('#tr-wrap');w.scrollTop=w.scrollHeight;code(e.l);tally(e.l);viz(e);prog(k+1);
   if(k<E.length-1){$('#tr-say').textContent=`Step ${k+1} of ${E.length}: line ${e.l} runs.`;yield;continue}
   const c=cpCount(A,trN),v=A.V(trN,c),lines=Object.keys(tal).map(Number).sort((x,y)=>x-y);
   const rowOf=l=>A.rows.find(r=>r[0].includes(l));
